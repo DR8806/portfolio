@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Wrench Design — Davis Rattanavijai</title>
-  <meta name="description" content="Wrench Design. Coming soon." />
+  <meta name="description" content="Design of a 3/8 inch drive torque wrench rated for 600 in-lbf, sized with hand calculations in MATLAB." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../assets/css/style.css?v=5bce5e2b" />
+  <link rel="stylesheet" href="../assets/css/style.css?v=14c53ae0" />
 </head>
 <body>
   <!-- EDIT: site notice banner; delete this div to remove it -->
@@ -49,9 +49,148 @@
         <div class="crumbs mono"><a href="../index.html#classwork">Index</a><span class="sep">/</span><span>Classwork</span></div>
         <h1 class="display p-title">Wrench Design</h1>
         <!-- EDIT: description -->
-        <p class="p-desc">Coming soon.</p>
+        <p class="p-desc">A 3/8 inch drive torque wrench rated for 600 in-lbf, designed for MAE 3270.</p>
       </div>
     </section>
+
+    <article class="article">
+      <div class="wrap a-doc">
+        <nav class="toc" aria-label="Contents">
+          <button type="button" class="toc-toggle mono" aria-expanded="false">Contents<span class="caret" aria-hidden="true">&#9662;</span></button>
+          <p class="toc-head mono">Contents</p>
+          <ol class="toc-list">
+          <li><a href="#introduction"><span>Introduction</span></a></li>
+          <li><a href="#hand-calculations"><span>Hand Calculations</span></a></li>
+          <li><a href="#matlab-code"><span>MATLAB Code</span></a></li>
+          </ol>
+        </nav>
+        <div class="a-doc-body">
+
+        <section class="a-section">
+          <h2 id="introduction">Introduction</h2>
+          <!-- EDIT: introduction -->
+          <figure class="a-fig">
+            <img src="../assets/img/wrench/01-sketch.png" alt="Sketch of the wrench handle as a rectangular beam of length L, thickness b and width h, with the drive at one end turned by torque T and a force P applied at the other end" width="1384" height="816" loading="lazy" />
+            <figcaption><span class="mono">Figure 1</span> The handle is modeled as a beam fixed at the drive, with a force P applied a distance L away to make the torque T. The handle is b thick and h wide.</figcaption>
+          </figure>
+          <p>The goal of this project is to design a non-ratcheting, 3/8 inch drive torque wrench rated for 600 in-lbf. The wrench reads torque by how far its handle bends, so the more the handle deflects at the rated torque, the easier the wrench is to read. The design has to bend as much as possible while still meeting these requirements:</p>
+          <ul>
+            <li>At least 1 inch of deflection at the load point under 600 in-lbf</li>
+            <li>A safety factor of 2 against yielding or brittle failure</li>
+            <li>A safety factor of 2 against crack growth from an assumed 0.04 inch (1 mm) deep crack</li>
+            <li>A safety factor of 1.5 against fatigue under a fully reversed torque of &plusmn;600 in-lbf for 10<sup>5</sup> cycles</li>
+          </ul>
+          <p>Any material can be used, but it should also be low cost, easy to machine, light, recyclable and corrosion resistant. The material and dimensions are first sized with hand calculations, then the design is modeled in CAD and checked with finite element analysis in ANSYS.</p>
+        </section>
+
+        <section class="a-section">
+          <h2 id="hand-calculations">Hand Calculations</h2>
+          <!-- EDIT: hand calculations -->
+          <p>Each metric comes from treating the handle as a beam fixed at the drive with a force P at the load point. The numbers below are for the baseline design: M42 steel, L = 16 in, b = 0.5 in and h = 0.45 in.</p>
+
+          <h3>Load and Section Properties</h3>
+          <p>The force needed to make the rated torque of M = 600 in-lbf, and the second moment of area of the rectangular handle:</p>
+          <p class="eq">P = <span class="frac"><span>M</span><span>L</span></span> = <span class="frac"><span>600</span><span>16</span></span> = 37.5 lbf</p>
+          <p class="eq">I = <span class="frac"><span>bh<sup>3</sup></span><span>12</span></span> = <span class="frac"><span>(0.5)(0.45)<sup>3</sup></span><span>12</span></span> = 0.003797 in<sup>4</sup></p>
+
+          <h3>Max Bending Stress</h3>
+          <p>The bending moment is largest at the drive, where it equals the full torque M. The stress peaks on the outer edges of the handle, a distance c = h/2 from the center.</p>
+          <p class="eq">&sigma; = <span class="frac"><span>Mc</span><span>I</span></span> = <span class="frac"><span>6M</span><span>bh<sup>2</sup></span></span></p>
+          <p class="eq">&sigma; = <span class="frac"><span>6(600)</span><span>(0.5)(0.45)<sup>2</sup></span></span> = 35,560 psi = 35.56 ksi</p>
+
+          <h3>Load Point Deflection</h3>
+          <p>The deflection of the end of a cantilever beam under a point load. This must be at least 1 inch.</p>
+          <p class="eq">&delta; = <span class="frac"><span>PL<sup>3</sup></span><span>3EI</span></span></p>
+          <p class="eq">&delta; = <span class="frac"><span>(37.5)(16)<sup>3</sup></span><span>3(32 &times; 10<sup>6</sup>)(0.003797)</span></span> = 0.421 in</p>
+
+          <h3>Static Safety Factor</h3>
+          <p>The strength divided by the max stress. Use the yield strength &sigma;<sub>y</sub> for a ductile material or the ultimate strength &sigma;<sub>u</sub> for a brittle one. This must be at least 2.</p>
+          <p class="eq">X<sub>o</sub> = <span class="frac"><span>&sigma;<sub>y</sub></span><span>&sigma;</span></span> or <span class="frac"><span>&sigma;<sub>u</sub></span><span>&sigma;</span></span></p>
+          <p class="eq">X<sub>o</sub> = <span class="frac"><span>370,000</span><span>35,560</span></span> = 10.41</p>
+
+          <h3>Crack Growth Safety Factor</h3>
+          <p>The fracture toughness divided by the stress intensity at an edge crack of depth a = 0.04 in. The 1.12 is the correction for a crack at a free edge. This must be at least 2.</p>
+          <p class="eq">X<sub>K</sub> = <span class="frac"><span>K<sub>IC</sub></span><span>1.12&sigma;&radic;(&pi;a)</span></span></p>
+          <p class="eq">X<sub>K</sub> = <span class="frac"><span>15,000</span><span>1.12(35,560)&radic;(&pi; &times; 0.04)</span></span> = 1.06</p>
+
+          <h3>Fatigue Safety Factor</h3>
+          <p>The fatigue strength divided by the max stress. The torque swings between +600 and &minus;600 in-lbf, so the fatigue strength is taken at 10<sup>5</sup> cycles for fully reversed loading (R = &minus;1). This must be at least 1.5.</p>
+          <p class="eq">X<sub>S</sub> = <span class="frac"><span>&sigma;<sub>fatigue</sub></span><span>&sigma;</span></span></p>
+          <p class="eq">X<sub>S</sub> = <span class="frac"><span>150,000</span><span>35,560</span></span> = 4.22</p>
+
+          <h3>Weight and Cost</h3>
+          <p>The weight of the handle from the drive to the load point, using the density &rho; = 0.29 lb/in<sup>3</sup>, and the material cost at $6/lb.</p>
+          <p class="eq">W = &rho;Lbh = (0.29)(16)(0.5)(0.45) = 1.04 lb</p>
+          <p class="eq">Cost = W &times; $/lb = 1.04 &times; 6 = $6.26</p>
+
+          <h3>Results</h3>
+          <div class="a-table-wrap">
+            <table class="a-table sheet">
+              <thead><tr><th>Metric</th><th>Baseline</th><th>Required</th><th>Meets</th></tr></thead>
+              <tbody>
+                <tr><td>Load point deflection</td><td>0.421 in</td><td>&ge; 1 in</td><td>No</td></tr>
+                <tr><td>Max bending stress</td><td>35.56 ksi</td><td>&ndash;</td><td>&ndash;</td></tr>
+                <tr><td>Static safety factor</td><td>10.41</td><td>&ge; 2</td><td>Yes</td></tr>
+                <tr><td>Crack growth safety factor</td><td>1.06</td><td>&ge; 2</td><td>No</td></tr>
+                <tr><td>Fatigue safety factor</td><td>4.22</td><td>&ge; 1.5</td><td>Yes</td></tr>
+                <tr><td>Weight</td><td>1.04 lb</td><td>&ndash;</td><td>&ndash;</td></tr>
+                <tr><td>Material cost</td><td>$6.26</td><td>&ndash;</td><td>&ndash;</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The baseline does not bend enough and is not safe enough against crack growth, so the material and dimensions need to change.</p>
+        </section>
+
+        <section class="a-section">
+          <h2 id="matlab-code">MATLAB Code</h2>
+          <!-- EDIT: matlab code -->
+          <p>This MATLAB script runs the calculations above for any material and handle size, so each design change can be checked quickly. The inputs shown are for the baseline design in M42 steel.</p>
+          <div class="ml-editor">
+            <div class="ml-head mono"><span>torque_wrench.m</span><span>MATLAB</span></div>
+            <pre class="a-code ml-code"><code><span class="ml-sec">%% MAE 3270 Torque Wrench - Hand Calculations</span>
+clear; clc;
+
+<span class="ml-com">% Inputs</span>
+name     = <span class="ml-str">&#x27;M42 Steel&#x27;</span>;
+M        = 600;      <span class="ml-com">% torque (in-lbf)</span>
+L        = 16;       <span class="ml-com">% drive to load point (in)</span>
+h        = 0.45;     <span class="ml-com">% width (in)</span>
+b        = 0.5;      <span class="ml-com">% thickness (in)</span>
+E        = 32e6;     <span class="ml-com">% Young&#x27;s modulus (psi)</span>
+su       = 370e3;    <span class="ml-com">% yield or ultimate strength (psi)</span>
+KIC      = 15e3;     <span class="ml-com">% fracture toughness (psi*sqrt(in))</span>
+sfatigue = 150e3;    <span class="ml-com">% fatigue strength, 1e5 cycles, R = -1 (psi)</span>
+rho      = 0.29;     <span class="ml-com">% density (lb/in^3)</span>
+cost_lb  = 6;        <span class="ml-com">% cost ($/lb)</span>
+a        = 0.04;     <span class="ml-com">% crack depth (in)</span>
+
+<span class="ml-com">% Calculations</span>
+F     = M/L;
+I     = b*h^3/12;
+sigma = M*(h/2)/I;
+delta = F*L^3/(3*E*I);
+
+Xo = su/sigma;
+XK = KIC/(1.12*sigma*sqrt(pi*a));
+XS = sfatigue/sigma;
+
+weight = rho*L*b*h;
+cost   = weight*cost_lb;
+
+<span class="ml-com">% Output</span>
+fprintf(<span class="ml-str">&#x27;%s\n&#x27;</span>, name);
+fprintf(<span class="ml-str">&#x27;load point deflection = %.3f in\n&#x27;</span>, delta);
+fprintf(<span class="ml-str">&#x27;max normal stress = %.2f ksi\n&#x27;</span>, sigma/1e3);
+fprintf(<span class="ml-str">&#x27;safety factor for strength = %.2f\n&#x27;</span>, Xo);
+fprintf(<span class="ml-str">&#x27;safety factor for crack growth = %.2f\n&#x27;</span>, XK);
+fprintf(<span class="ml-str">&#x27;safety factor for fatigue = %.2f\n&#x27;</span>, XS);
+fprintf(<span class="ml-str">&#x27;weight = %.2f lb\n&#x27;</span>, weight);
+fprintf(<span class="ml-str">&#x27;material cost = $%.2f\n&#x27;</span>, cost);</code></pre>
+          </div>
+        </section>
+        </div>
+      </div>
+    </article>
 
     <nav class="p-nav">
       <div class="wrap">

@@ -2031,3 +2031,38 @@ html.in-preview .topbar {
   font-size: 12.5px;
   line-height: 1.55;
 }
+
+/* MATLAB editor theme for code blocks */
+.ml-editor {
+  margin: 20px 0 8px;
+  border: 1px solid var(--line-strong);
+  background: #ffffff;
+}
+
+.ml-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: #f3f3f3;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ml-head span:first-child {
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.ml-code {
+  margin: 0;
+  padding: 14px 16px;
+  color: #000000;
+  background: #ffffff;
+}
+
+.ml-kw { color: #0e00ff; }
+.ml-com { color: #008013; }
+.ml-str { color: #a709f5; }
+.ml-sec { color: #008013; font-weight: 700; }
