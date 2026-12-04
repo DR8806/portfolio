@@ -63,6 +63,7 @@
           <li><a href="#hand-calculations"><span>Hand Calculations</span></a></li>
           <li><a href="#materials"><span>Material Options</span></a></li>
           <li><a href="#matlab-code"><span>MATLAB Code</span></a></li>
+          <li><a href="#material-selection"><span>Material Selection</span></a></li>
           <li><a href="#fem-analysis"><span>FEM Analysis</span></a></li>
           </ol>
         </nav>
@@ -230,6 +231,255 @@ fprintf(<span class="ml-str">&#x27;safety factor for fatigue = %.2f\n&#x27;</spa
 fprintf(<span class="ml-str">&#x27;weight = %.2f lb\n&#x27;</span>, weight);
 fprintf(<span class="ml-str">&#x27;material cost = $%.2f\n&#x27;</span>, cost);</code></pre>
           </div>
+        </section>
+
+        <section class="a-section">
+          <h2 id="material-selection">Material Selection</h2>
+          <!-- EDIT: material selection -->
+          <p>Each material was run through the script using the conservative end of its property ranges: the low end of the strengths and the high end of E, density and price. The dimensions were changed until every requirement passed.</p>
+          <div class="a-table-wrap">
+            <table class="a-table sheet">
+              <thead><tr><th>Quantity</th><th>Required</th><th>17-4PH H1100</th><th>AISI 4140</th><th>AISI 6150</th><th>Ti-6Al-4V</th></tr></thead>
+              <tbody>
+                <tr><td>Length, L (in)</td><td>&ndash;</td><td>20</td><td>24</td><td>24</td><td>16</td></tr>
+                <tr><td>Width, h (in)</td><td>&ndash;</td><td>0.39</td><td>0.29</td><td>0.29</td><td>0.38</td></tr>
+                <tr><td>Thickness, b (in)</td><td>&ndash;</td><td>0.50</td><td>1.60</td><td>1.60</td><td>0.63</td></tr>
+                <tr><td>Load point deflection, &delta; (in)</td><td>&ge; 1</td><td>1.079</td><td>1.132</td><td>1.154</td><td>1.027</td></tr>
+                <tr><td>Max normal stress, &sigma; (ksi)</td><td>&ndash;</td><td>47.34</td><td>26.75</td><td>26.75</td><td>39.57</td></tr>
+                <tr><td>Static safety factor, X<sub>o</sub></td><td>&ge; 2</td><td>2.43</td><td>2.01</td><td>2.01</td><td>2.88</td></tr>
+                <tr><td>Crack growth safety factor, X<sub>K</sub></td><td>&ge; 2</td><td>6.65</td><td>6.51</td><td>6.60</td><td>4.86</td></tr>
+                <tr><td>Fatigue safety factor, X<sub>S</sub></td><td>&ge; 1.5</td><td>1.52</td><td>1.87</td><td>1.83</td><td>1.52</td></tr>
+                <tr><td>Weight, W (lb)</td><td>&ndash;</td><td>1.11</td><td>3.17</td><td>3.17</td><td>0.62</td></tr>
+                <tr><td>Material cost ($)</td><td>&ndash;</td><td>3.73</td><td>2.35</td><td>2.32</td><td>7.65</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Scripts</h3>
+          <details class="a-details">
+            <summary>17-4PH H1100</summary>
+            <div class="a-details-body">
+              <div class="ml-editor">
+                <div class="ml-head mono"><span>wrench_17_4PH.m</span><span>MATLAB</span></div>
+                <pre class="a-code ml-code"><code><span class="ml-sec">%% MAE 3270 Torque Wrench - Hand Calculations: 17-4PH H1100</span>
+<span class="ml-com">% Material properties from Granta, conservative end of each range:</span>
+<span class="ml-com">%   strengths (su, KIC, sfatigue) = LOW end, E = HIGH end,</span>
+<span class="ml-com">%   density and cost = HIGH end.</span>
+clear; clc;
+
+<span class="ml-sec">%% ---- DESIGN DIMENSIONS: CHANGE THESE TO ITERATE ----</span>
+L = 20;      <span class="ml-com">% drive to load point (in)   &lt;-- CHANGE: longer L = more deflection, no change in stress</span>
+h = 0.39;    <span class="ml-com">% width, depth in bending (in) &lt;-- CHANGE: smaller h = more deflection, higher stress</span>
+b = 0.50;    <span class="ml-com">% thickness (in)               &lt;-- CHANGE: bigger b = lower stress, slightly less deflection</span>
+
+<span class="ml-sec">%% ---- MATERIAL: 17-4PH H1100 (do not change unless switching material) ----</span>
+name     = <span class="ml-str">&#x27;17-4PH H1100&#x27;</span>;
+E        = 30.0e6;    <span class="ml-com">% Young&#x27;s modulus (psi), high end of 28.6-30</span>
+su       = 115e3;    <span class="ml-com">% yield strength (psi), low end of 115-127 ksi (ductile -&gt; yield)</span>
+KIC      = 125e3;    <span class="ml-com">% fracture toughness (psi*sqrt(in)), low end of 125-153</span>
+sfatigue = 72e3;     <span class="ml-com">% fatigue strength at 1e5 cycles, R = -1 (psi), low end of 72-100 ksi</span>
+rho      = 0.285;     <span class="ml-com">% density (lb/in^3), high end of 0.283-0.285</span>
+cost_lb  = 3.36;      <span class="ml-com">% price ($/lb), high end of 2.99-3.36</span>
+<span class="ml-com">% Fresh water: Excellent | Salt water: Excellent | Machining speed: 45 sfm | Recyclable: Yes</span>
+
+<span class="ml-sec">%% ---- FIXED REQUIREMENTS (do not change) ----</span>
+M = 600;     <span class="ml-com">% rated torque (in-lbf), fully reversed</span>
+a = 0.04;    <span class="ml-com">% assumed crack depth (in)</span>
+<span class="ml-com">% Requirements: delta &gt;= 1 in, Xo &gt;= 2, XK &gt;= 2, XS &gt;= 1.5</span>
+
+<span class="ml-sec">%% ---- CALCULATIONS ----</span>
+F     = M/L;                          <span class="ml-com">% applied force (lbf)</span>
+I     = b*h^3/12;                     <span class="ml-com">% second moment of area (in^4)</span>
+sigma = M*(h/2)/I;                    <span class="ml-com">% max bending stress at drive (psi)</span>
+delta = F*L^3/(3*E*I);                <span class="ml-com">% load point deflection (in)</span>
+
+Xo = su/sigma;                        <span class="ml-com">% static strength SF</span>
+XK = KIC/(1.12*sigma*sqrt(pi*a));     <span class="ml-com">% crack growth SF (edge crack)</span>
+XS = sfatigue/sigma;                  <span class="ml-com">% fatigue SF</span>
+
+weight = rho*L*b*h;                   <span class="ml-com">% handle weight (lb)</span>
+cost   = weight*cost_lb;              <span class="ml-com">% material cost ($)</span>
+
+<span class="ml-sec">%% ---- OUTPUT ----</span>
+fprintf(<span class="ml-str">&#x27;%s:  L = %.3f in, h = %.3f in, b = %.3f in\n&#x27;</span>, name, L, h, b);
+fprintf(<span class="ml-str">&#x27;load point deflection = %.3f in   (need &gt;= 1)\n&#x27;</span>, delta);
+fprintf(<span class="ml-str">&#x27;max normal stress = %.2f ksi\n&#x27;</span>, sigma/1e3);
+fprintf(<span class="ml-str">&#x27;safety factor for strength = %.2f   (need &gt;= 2)\n&#x27;</span>, Xo);
+fprintf(<span class="ml-str">&#x27;safety factor for crack growth = %.2f   (need &gt;= 2)\n&#x27;</span>, XK);
+fprintf(<span class="ml-str">&#x27;safety factor for fatigue = %.2f   (need &gt;= 1.5)\n&#x27;</span>, XS);
+fprintf(<span class="ml-str">&#x27;weight = %.2f lb\n&#x27;</span>, weight);
+fprintf(<span class="ml-str">&#x27;material cost = $%.2f\n&#x27;</span>, cost);</code></pre>
+              </div>
+            </div>
+          </details>
+          <details class="a-details">
+            <summary>AISI 4140, Annealed</summary>
+            <div class="a-details-body">
+              <div class="ml-editor">
+                <div class="ml-head mono"><span>wrench_AISI4140.m</span><span>MATLAB</span></div>
+                <pre class="a-code ml-code"><code><span class="ml-sec">%% MAE 3270 Torque Wrench - Hand Calculations: AISI 4140 (annealed)</span>
+<span class="ml-com">% Material properties from Granta, conservative end of each range:</span>
+<span class="ml-com">%   strengths (su, KIC, sfatigue) = LOW end, E = HIGH end,</span>
+<span class="ml-com">%   density and cost = HIGH end.</span>
+clear; clc;
+
+<span class="ml-sec">%% ---- DESIGN DIMENSIONS: CHANGE THESE TO ITERATE ----</span>
+L = 24;      <span class="ml-com">% drive to load point (in)   &lt;-- CHANGE: longer L = more deflection, no change in stress</span>
+h = 0.29;    <span class="ml-com">% width, depth in bending (in) &lt;-- CHANGE: smaller h = more deflection, higher stress</span>
+b = 1.60;    <span class="ml-com">% thickness (in)               &lt;-- CHANGE: bigger b = lower stress, slightly less deflection</span>
+
+<span class="ml-sec">%% ---- MATERIAL: AISI 4140 (annealed) (do not change unless switching material) ----</span>
+name     = <span class="ml-str">&#x27;AISI 4140 (annealed)&#x27;</span>;
+E        = 31.3e6;    <span class="ml-com">% Young&#x27;s modulus (psi), high end of 30.2-31.3</span>
+su       = 53.7e3;    <span class="ml-com">% yield strength (psi), low end of 53.7-66.7 ksi (ductile -&gt; yield)</span>
+KIC      = 69.2e3;    <span class="ml-com">% fracture toughness (psi*sqrt(in)), low end of 69.2-109</span>
+sfatigue = 50e3;     <span class="ml-com">% fatigue strength at 1e5 cycles, R = -1 (psi), low end of 50-72 ksi</span>
+rho      = 0.285;     <span class="ml-com">% density (lb/in^3), high end of 0.282-0.285</span>
+cost_lb  = 0.74;      <span class="ml-com">% price ($/lb), high end of 0.49-0.74</span>
+<span class="ml-com">% Fresh water: Acceptable | Salt water: Limited use | Machining speed: 82 sfm | Recyclable: Yes</span>
+
+<span class="ml-sec">%% ---- FIXED REQUIREMENTS (do not change) ----</span>
+M = 600;     <span class="ml-com">% rated torque (in-lbf), fully reversed</span>
+a = 0.04;    <span class="ml-com">% assumed crack depth (in)</span>
+<span class="ml-com">% Requirements: delta &gt;= 1 in, Xo &gt;= 2, XK &gt;= 2, XS &gt;= 1.5</span>
+
+<span class="ml-sec">%% ---- CALCULATIONS ----</span>
+F     = M/L;                          <span class="ml-com">% applied force (lbf)</span>
+I     = b*h^3/12;                     <span class="ml-com">% second moment of area (in^4)</span>
+sigma = M*(h/2)/I;                    <span class="ml-com">% max bending stress at drive (psi)</span>
+delta = F*L^3/(3*E*I);                <span class="ml-com">% load point deflection (in)</span>
+
+Xo = su/sigma;                        <span class="ml-com">% static strength SF</span>
+XK = KIC/(1.12*sigma*sqrt(pi*a));     <span class="ml-com">% crack growth SF (edge crack)</span>
+XS = sfatigue/sigma;                  <span class="ml-com">% fatigue SF</span>
+
+weight = rho*L*b*h;                   <span class="ml-com">% handle weight (lb)</span>
+cost   = weight*cost_lb;              <span class="ml-com">% material cost ($)</span>
+
+<span class="ml-sec">%% ---- OUTPUT ----</span>
+fprintf(<span class="ml-str">&#x27;%s:  L = %.3f in, h = %.3f in, b = %.3f in\n&#x27;</span>, name, L, h, b);
+fprintf(<span class="ml-str">&#x27;load point deflection = %.3f in   (need &gt;= 1)\n&#x27;</span>, delta);
+fprintf(<span class="ml-str">&#x27;max normal stress = %.2f ksi\n&#x27;</span>, sigma/1e3);
+fprintf(<span class="ml-str">&#x27;safety factor for strength = %.2f   (need &gt;= 2)\n&#x27;</span>, Xo);
+fprintf(<span class="ml-str">&#x27;safety factor for crack growth = %.2f   (need &gt;= 2)\n&#x27;</span>, XK);
+fprintf(<span class="ml-str">&#x27;safety factor for fatigue = %.2f   (need &gt;= 1.5)\n&#x27;</span>, XS);
+fprintf(<span class="ml-str">&#x27;weight = %.2f lb\n&#x27;</span>, weight);
+fprintf(<span class="ml-str">&#x27;material cost = $%.2f\n&#x27;</span>, cost);</code></pre>
+              </div>
+            </div>
+          </details>
+          <details class="a-details">
+            <summary>AISI 6150, Annealed</summary>
+            <div class="a-details-body">
+              <div class="ml-editor">
+                <div class="ml-head mono"><span>wrench_AISI6150.m</span><span>MATLAB</span></div>
+                <pre class="a-code ml-code"><code><span class="ml-sec">%% MAE 3270 Torque Wrench - Hand Calculations: AISI 6150 (annealed)</span>
+<span class="ml-com">% Material properties from Granta, conservative end of each range:</span>
+<span class="ml-com">%   strengths (su, KIC, sfatigue) = LOW end, E = HIGH end,</span>
+<span class="ml-com">%   density and cost = HIGH end.</span>
+clear; clc;
+
+<span class="ml-sec">%% ---- DESIGN DIMENSIONS: CHANGE THESE TO ITERATE ----</span>
+L = 24;      <span class="ml-com">% drive to load point (in)   &lt;-- CHANGE: longer L = more deflection, no change in stress</span>
+h = 0.29;    <span class="ml-com">% width, depth in bending (in) &lt;-- CHANGE: smaller h = more deflection, higher stress</span>
+b = 1.60;    <span class="ml-com">% thickness (in)               &lt;-- CHANGE: bigger b = lower stress, slightly less deflection</span>
+
+<span class="ml-sec">%% ---- MATERIAL: AISI 6150 (annealed) (do not change unless switching material) ----</span>
+name     = <span class="ml-str">&#x27;AISI 6150 (annealed)&#x27;</span>;
+E        = 30.7e6;    <span class="ml-com">% Young&#x27;s modulus (psi), high end of 29.2-30.7</span>
+su       = 53.7e3;    <span class="ml-com">% yield strength (psi), low end of 53.7-66 ksi (ductile -&gt; yield)</span>
+KIC      = 70.1e3;    <span class="ml-com">% fracture toughness (psi*sqrt(in)), low end of 70.1-112</span>
+sfatigue = 49e3;     <span class="ml-com">% fatigue strength at 1e5 cycles, R = -1 (psi), low end of 49-74 ksi</span>
+rho      = 0.285;     <span class="ml-com">% density (lb/in^3), high end of 0.282-0.285</span>
+cost_lb  = 0.73;      <span class="ml-com">% price ($/lb), high end of 0.48-0.73</span>
+<span class="ml-com">% Fresh water: Acceptable | Salt water: Limited use | Machining speed: 82 sfm | Recyclable: Yes</span>
+
+<span class="ml-sec">%% ---- FIXED REQUIREMENTS (do not change) ----</span>
+M = 600;     <span class="ml-com">% rated torque (in-lbf), fully reversed</span>
+a = 0.04;    <span class="ml-com">% assumed crack depth (in)</span>
+<span class="ml-com">% Requirements: delta &gt;= 1 in, Xo &gt;= 2, XK &gt;= 2, XS &gt;= 1.5</span>
+
+<span class="ml-sec">%% ---- CALCULATIONS ----</span>
+F     = M/L;                          <span class="ml-com">% applied force (lbf)</span>
+I     = b*h^3/12;                     <span class="ml-com">% second moment of area (in^4)</span>
+sigma = M*(h/2)/I;                    <span class="ml-com">% max bending stress at drive (psi)</span>
+delta = F*L^3/(3*E*I);                <span class="ml-com">% load point deflection (in)</span>
+
+Xo = su/sigma;                        <span class="ml-com">% static strength SF</span>
+XK = KIC/(1.12*sigma*sqrt(pi*a));     <span class="ml-com">% crack growth SF (edge crack)</span>
+XS = sfatigue/sigma;                  <span class="ml-com">% fatigue SF</span>
+
+weight = rho*L*b*h;                   <span class="ml-com">% handle weight (lb)</span>
+cost   = weight*cost_lb;              <span class="ml-com">% material cost ($)</span>
+
+<span class="ml-sec">%% ---- OUTPUT ----</span>
+fprintf(<span class="ml-str">&#x27;%s:  L = %.3f in, h = %.3f in, b = %.3f in\n&#x27;</span>, name, L, h, b);
+fprintf(<span class="ml-str">&#x27;load point deflection = %.3f in   (need &gt;= 1)\n&#x27;</span>, delta);
+fprintf(<span class="ml-str">&#x27;max normal stress = %.2f ksi\n&#x27;</span>, sigma/1e3);
+fprintf(<span class="ml-str">&#x27;safety factor for strength = %.2f   (need &gt;= 2)\n&#x27;</span>, Xo);
+fprintf(<span class="ml-str">&#x27;safety factor for crack growth = %.2f   (need &gt;= 2)\n&#x27;</span>, XK);
+fprintf(<span class="ml-str">&#x27;safety factor for fatigue = %.2f   (need &gt;= 1.5)\n&#x27;</span>, XS);
+fprintf(<span class="ml-str">&#x27;weight = %.2f lb\n&#x27;</span>, weight);
+fprintf(<span class="ml-str">&#x27;material cost = $%.2f\n&#x27;</span>, cost);</code></pre>
+              </div>
+            </div>
+          </details>
+          <details class="a-details">
+            <summary>Ti-6Al-4V, Annealed</summary>
+            <div class="a-details-body">
+              <div class="ml-editor">
+                <div class="ml-head mono"><span>wrench_Ti6Al4V.m</span><span>MATLAB</span></div>
+                <pre class="a-code ml-code"><code><span class="ml-sec">%% MAE 3270 Torque Wrench - Hand Calculations: Ti-6Al-4V (annealed)</span>
+<span class="ml-com">% Material properties from Granta, conservative end of each range:</span>
+<span class="ml-com">%   strengths (su, KIC, sfatigue) = LOW end, E = HIGH end,</span>
+<span class="ml-com">%   density and cost = HIGH end.</span>
+clear; clc;
+
+<span class="ml-sec">%% ---- DESIGN DIMENSIONS: CHANGE THESE TO ITERATE ----</span>
+L = 16;      <span class="ml-com">% drive to load point (in)   &lt;-- CHANGE: longer L = more deflection, no change in stress</span>
+h = 0.38;    <span class="ml-com">% width, depth in bending (in) &lt;-- CHANGE: smaller h = more deflection, higher stress</span>
+b = 0.63;    <span class="ml-com">% thickness (in)               &lt;-- CHANGE: bigger b = lower stress, slightly less deflection</span>
+
+<span class="ml-sec">%% ---- MATERIAL: Ti-6Al-4V (annealed) (do not change unless switching material) ----</span>
+name     = <span class="ml-str">&#x27;Ti-6Al-4V (annealed)&#x27;</span>;
+E        = 17.3e6;    <span class="ml-com">% Young&#x27;s modulus (psi), high end of 16-17.3</span>
+su       = 114e3;    <span class="ml-com">% yield strength (psi), low end of 114-132 ksi (ductile -&gt; yield)</span>
+KIC      = 76.4e3;    <span class="ml-com">% fracture toughness (psi*sqrt(in)), low end of 76.4-97.4</span>
+sfatigue = 60e3;     <span class="ml-com">% fatigue strength at 1e5 cycles, R = -1 (psi), low end of 60-78 ksi</span>
+rho      = 0.161;     <span class="ml-com">% density (lb/in^3), high end of 0.159-0.161</span>
+cost_lb  = 12.4;      <span class="ml-com">% price ($/lb), high end of 10.8-12.4</span>
+<span class="ml-com">% Fresh water: Excellent | Salt water: Excellent | Machining speed: 38.2 sfm | Recyclable: Yes</span>
+
+<span class="ml-sec">%% ---- FIXED REQUIREMENTS (do not change) ----</span>
+M = 600;     <span class="ml-com">% rated torque (in-lbf), fully reversed</span>
+a = 0.04;    <span class="ml-com">% assumed crack depth (in)</span>
+<span class="ml-com">% Requirements: delta &gt;= 1 in, Xo &gt;= 2, XK &gt;= 2, XS &gt;= 1.5</span>
+
+<span class="ml-sec">%% ---- CALCULATIONS ----</span>
+F     = M/L;                          <span class="ml-com">% applied force (lbf)</span>
+I     = b*h^3/12;                     <span class="ml-com">% second moment of area (in^4)</span>
+sigma = M*(h/2)/I;                    <span class="ml-com">% max bending stress at drive (psi)</span>
+delta = F*L^3/(3*E*I);                <span class="ml-com">% load point deflection (in)</span>
+
+Xo = su/sigma;                        <span class="ml-com">% static strength SF</span>
+XK = KIC/(1.12*sigma*sqrt(pi*a));     <span class="ml-com">% crack growth SF (edge crack)</span>
+XS = sfatigue/sigma;                  <span class="ml-com">% fatigue SF</span>
+
+weight = rho*L*b*h;                   <span class="ml-com">% handle weight (lb)</span>
+cost   = weight*cost_lb;              <span class="ml-com">% material cost ($)</span>
+
+<span class="ml-sec">%% ---- OUTPUT ----</span>
+fprintf(<span class="ml-str">&#x27;%s:  L = %.3f in, h = %.3f in, b = %.3f in\n&#x27;</span>, name, L, h, b);
+fprintf(<span class="ml-str">&#x27;load point deflection = %.3f in   (need &gt;= 1)\n&#x27;</span>, delta);
+fprintf(<span class="ml-str">&#x27;max normal stress = %.2f ksi\n&#x27;</span>, sigma/1e3);
+fprintf(<span class="ml-str">&#x27;safety factor for strength = %.2f   (need &gt;= 2)\n&#x27;</span>, Xo);
+fprintf(<span class="ml-str">&#x27;safety factor for crack growth = %.2f   (need &gt;= 2)\n&#x27;</span>, XK);
+fprintf(<span class="ml-str">&#x27;safety factor for fatigue = %.2f   (need &gt;= 1.5)\n&#x27;</span>, XS);
+fprintf(<span class="ml-str">&#x27;weight = %.2f lb\n&#x27;</span>, weight);
+fprintf(<span class="ml-str">&#x27;material cost = $%.2f\n&#x27;</span>, cost);</code></pre>
+              </div>
+            </div>
+          </details>
         </section>
 
         <section class="a-section">
