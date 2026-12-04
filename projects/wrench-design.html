@@ -61,7 +61,9 @@
           <ol class="toc-list">
           <li><a href="#introduction"><span>Introduction</span></a></li>
           <li><a href="#hand-calculations"><span>Hand Calculations</span></a></li>
+          <li><a href="#materials"><span>Material Options</span></a></li>
           <li><a href="#matlab-code"><span>MATLAB Code</span></a></li>
+          <li><a href="#fem-analysis"><span>FEM Analysis</span></a></li>
           </ol>
         </nav>
         <div class="a-doc-body">
@@ -120,6 +122,69 @@
         </section>
 
         <section class="a-section">
+          <h2 id="materials">Material Options</h2>
+          <!-- EDIT: material options -->
+          <p>These materials were pulled from the Granta database as common options that could work for the wrench. The table lists the values that go into the code and the factors used to compare them.</p>
+          <div class="a-table-wrap">
+            <table class="a-table sheet">
+              <thead><tr><th>Property</th><th>17-4PH H1100</th><th>AISI 4140</th><th>AISI 6150</th><th>Ti-6Al-4V</th></tr></thead>
+              <tbody>
+                <tr><td>Young&rsquo;s modulus, E (10<sup>6</sup> psi)</td><td>28.6&ndash;30</td><td>30.2&ndash;31.3</td><td>29.2&ndash;30.7</td><td>16&ndash;17.3</td></tr>
+                <tr><td>Yield strength, &sigma;<sub>y</sub> (ksi)</td><td>115&ndash;127</td><td>53.7&ndash;66.7</td><td>53.7&ndash;66</td><td>114&ndash;132</td></tr>
+                <tr><td>Tensile strength, &sigma;<sub>u</sub> (ksi)</td><td>140&ndash;155</td><td>86.3&ndash;104</td><td>86.3&ndash;107</td><td>125&ndash;142</td></tr>
+                <tr><td>Fracture toughness, K<sub>IC</sub> (ksi&radic;in)</td><td>125&ndash;153</td><td>69.2&ndash;109</td><td>70.1&ndash;112</td><td>76.4&ndash;97.4</td></tr>
+                <tr><td>Fatigue strength, 10<sup>5</sup> cycles, R = &minus;1 (ksi)</td><td>72&ndash;100</td><td>50&ndash;72</td><td>49&ndash;74</td><td>60&ndash;78</td></tr>
+                <tr><td>Density, &rho; (lb/in<sup>3</sup>)</td><td>0.283&ndash;0.285</td><td>0.282&ndash;0.285</td><td>0.282&ndash;0.285</td><td>0.159&ndash;0.161</td></tr>
+                <tr><td>Price ($/lb)</td><td>2.99&ndash;3.36</td><td>0.49&ndash;0.74</td><td>0.48&ndash;0.73</td><td>10.8&ndash;12.4</td></tr>
+                <tr><td>Fresh water corrosion</td><td>Excellent</td><td>Acceptable</td><td>Acceptable</td><td>Excellent</td></tr>
+                <tr><td>Salt water corrosion</td><td>Excellent</td><td>Limited use</td><td>Limited use</td><td>Excellent</td></tr>
+                <tr><td>Machining speed (sfm)</td><td>45</td><td>82</td><td>82</td><td>38.2</td></tr>
+                <tr><td>Recyclable</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The data sheets list fatigue strength at 10<sup>7</sup> cycles, so the 10<sup>5</sup> cycle values above are read from each material&rsquo;s fatigue curve. A higher machining speed means the material is easier to machine.</p>
+
+          <h3>Data Sheets</h3>
+          <details class="a-details">
+            <summary>17-4PH Stainless Steel, H1100</summary>
+            <div class="a-details-body">
+              <div class="doc-embed">
+                <div class="doc-head mono"><span>17-4PH Stainless Steel, H1100</span><span>9 pages &middot; PDF</span></div>
+                <iframe src="../assets/docs/wrench/17-4PH_H1100.pdf#view=FitH&amp;navpanes=0" title="17-4PH Stainless Steel, H1100 Granta data sheet" loading="lazy"></iframe>
+              </div>
+            </div>
+          </details>
+          <details class="a-details">
+            <summary>AISI 4140 Steel, Annealed</summary>
+            <div class="a-details-body">
+              <div class="doc-embed">
+                <div class="doc-head mono"><span>AISI 4140 Steel, Annealed</span><span>12 pages &middot; PDF</span></div>
+                <iframe src="../assets/docs/wrench/AISI_4140.pdf#view=FitH&amp;navpanes=0" title="AISI 4140 Steel, Annealed Granta data sheet" loading="lazy"></iframe>
+              </div>
+            </div>
+          </details>
+          <details class="a-details">
+            <summary>AISI 6150 Steel, Annealed</summary>
+            <div class="a-details-body">
+              <div class="doc-embed">
+                <div class="doc-head mono"><span>AISI 6150 Steel, Annealed</span><span>9 pages &middot; PDF</span></div>
+                <iframe src="../assets/docs/wrench/AISI_6150.pdf#view=FitH&amp;navpanes=0" title="AISI 6150 Steel, Annealed Granta data sheet" loading="lazy"></iframe>
+              </div>
+            </div>
+          </details>
+          <details class="a-details">
+            <summary>Ti-6Al-4V Titanium, Annealed</summary>
+            <div class="a-details-body">
+              <div class="doc-embed">
+                <div class="doc-head mono"><span>Ti-6Al-4V Titanium, Annealed</span><span>12 pages &middot; PDF</span></div>
+                <iframe src="../assets/docs/wrench/Ti-6Al-4V.pdf#view=FitH&amp;navpanes=0" title="Ti-6Al-4V Titanium, Annealed Granta data sheet" loading="lazy"></iframe>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <section class="a-section">
           <h2 id="matlab-code">MATLAB Code</h2>
           <!-- EDIT: matlab code -->
           <p>This MATLAB script runs the calculations above for any material and handle size, so each design change can be checked quickly. The inputs shown are for the baseline design in M42 steel.</p>
@@ -165,6 +230,12 @@ fprintf(<span class="ml-str">&#x27;safety factor for fatigue = %.2f\n&#x27;</spa
 fprintf(<span class="ml-str">&#x27;weight = %.2f lb\n&#x27;</span>, weight);
 fprintf(<span class="ml-str">&#x27;material cost = $%.2f\n&#x27;</span>, cost);</code></pre>
           </div>
+        </section>
+
+        <section class="a-section">
+          <h2 id="fem-analysis">FEM Analysis</h2>
+          <!-- EDIT: FEM analysis -->
+          <p>Coming soon.</p>
         </section>
         </div>
       </div>
