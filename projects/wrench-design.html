@@ -66,6 +66,7 @@
             <ol class="toc-sub">
               <li><a href="#baseline-hand-calc"><span>Hand Calculation Results</span></a></li>
               <li><a href="#baseline-fem"><span>M42 FEM Results</span></a></li>
+              <li><a href="#baseline-comparison"><span>FEM vs Hand Calculations</span></a></li>
             </ol>
           </li>
           <li><a href="#my-design"><span>My Design</span></a>
@@ -209,6 +210,13 @@ fprintf(<span class="ml-str">&#x27;material cost = $%.2f\n&#x27;</span>, cost);<
             <img src="../assets/img/wrench/09-m42-deformation.png" alt="ANSYS total deformation for the baseline M42 design, from 0 at the drive to a maximum of 0.46671 in at the end of the handle" width="1629" height="637" loading="lazy" />
             <figcaption><span class="mono">Figure 4</span> Total deformation for the baseline design, in inches.</figcaption>
           </figure>
+
+          <h3 id="baseline-comparison">FEM vs Hand Calculations</h3>
+          <!-- EDIT: baseline comparison answers -->
+          <p class="a-question">How do the FEM and hand calculated maximum normal stresses compare? If they differ significantly, why?</p>
+          <p>The FEM max stress is 177.6 ksi, about five times my hand-calculated 35.56 ksi. That's because the peak is at the corner where the drive meets the handle, and my hand calculation only covers bending in the handle. At that corner, the drive is in torsion from the full 600 in-lbf, which alone gives about 95 ksi von Mises. The sharp corner then concentrates the stress up to 178 ksi. That peak also keeps rising as the mesh gets finer, so it depends on the mesh. Away from the drive, the handle edges are in the 20 to 39 ksi range, which matches my hand value.</p>
+          <p class="a-question">How do the FEM and hand calculated displacements compare? If they differ, why?</p>
+          <p>The FEM deflection is 0.467 in, about 11% more than my hand-calculated 0.421 in, so the beam formula is pretty close. The beam formula assumes the handle is perfectly fixed at the drive, but the bottom of the drive twists slightly under the torque. That adds about 0.03 in at the load point, which brings my estimate within 4% of the FEM. The rest comes from the material around the drive deforming a little.</p>
         </section>
 
         <section class="a-section">
