@@ -2066,3 +2066,8 @@ html.in-preview .topbar {
 .ml-com { color: #008013; }
 .ml-str { color: #a709f5; }
 .ml-sec { color: #008013; font-weight: 700; }
+
+/* Reflection prompt shown above each answer */
+.article .a-question {
+  color: var(--muted);
+}
