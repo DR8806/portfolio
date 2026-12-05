@@ -200,7 +200,15 @@ fprintf(<span class="ml-str">&#x27;material cost = $%.2f\n&#x27;</span>, cost);<
 
           <h3 id="baseline-fem">M42 FEM Results</h3>
           <!-- EDIT: M42 FEM results -->
-          <p>Coming soon.</p>
+          <p>The FEM gives a maximum stress of 177.6 ksi at the corner where the drive meets the handle and a load point deflection of 0.467 in, compared with 35.56 ksi and 0.421 in from the hand calculation.</p>
+          <figure class="a-fig">
+            <img src="../assets/img/wrench/08-m42-stress.png" alt="ANSYS equivalent von Mises stress for the baseline M42 design, with a maximum of 177,570 psi at the corner where the drive meets the handle" width="1630" height="638" loading="lazy" />
+            <figcaption><span class="mono">Figure 3</span> Equivalent (von Mises) stress near the drive for the baseline design, in psi.</figcaption>
+          </figure>
+          <figure class="a-fig">
+            <img src="../assets/img/wrench/09-m42-deformation.png" alt="ANSYS total deformation for the baseline M42 design, from 0 at the drive to a maximum of 0.46671 in at the end of the handle" width="1629" height="637" loading="lazy" />
+            <figcaption><span class="mono">Figure 4</span> Total deformation for the baseline design, in inches.</figcaption>
+          </figure>
         </section>
 
         <section class="a-section">
@@ -519,14 +527,14 @@ fprintf(<span class="ml-str">&#x27;material cost = $%.2f\n&#x27;</span>, cost);<
           <p>We chose Ti-6Al-4V. It is the lightest of the four designs at 0.62 lb, and the shortest, with L = 16 in. Although it is more expensive, the lighter weight and shorter length make the wrench easier to use in the long run, which we think justifies the cost.</p>
           <figure class="a-fig">
             <img src="../assets/img/wrench/03-ti-output.png" alt="MATLAB output for the Ti-6Al-4V design with L = 16 in, h = 0.38 in and b = 0.63 in: load point deflection 1.027 in, max normal stress 39.57 ksi, safety factor for strength 2.88, crack growth 4.86, fatigue 1.52, weight 0.62 lb, material cost $7.65" width="718" height="194" loading="lazy" />
-            <figcaption><span class="mono">Figure 3</span> Hand calculation results for the Ti-6Al-4V design.</figcaption>
+            <figcaption><span class="mono">Figure 5</span> Hand calculation results for the Ti-6Al-4V design.</figcaption>
           </figure>
 
           <h3 id="cad-model">CAD Model</h3>
           <!-- EDIT: CAD model -->
           <figure class="a-fig">
             <img src="../assets/img/wrench/04-ti-cad.png" alt="CAD model of the Ti-6Al-4V wrench: a 0.38 in by 0.63 in handle with 16 in from the drive to the load point and 2 in behind the drive, and a 0.375 in square drive 0.5 in tall with a 0.03 in fillet at its base" width="1890" height="778" loading="lazy" />
-            <figcaption><span class="mono">Figure 4</span> CAD model of the Ti-6Al-4V wrench with its key dimensions.</figcaption>
+            <figcaption><span class="mono">Figure 6</span> CAD model of the Ti-6Al-4V wrench with its key dimensions.</figcaption>
           </figure>
 
           <h3 id="loads-bcs">Loads and Boundary Conditions</h3>
@@ -534,7 +542,7 @@ fprintf(<span class="ml-str">&#x27;material cost = $%.2f\n&#x27;</span>, cost);<
           <p>The top face of the drive is held in place with a displacement support (A), and a 37.5 lbf force (B) is applied to the end of the handle, 16 in from the drive, to make the 600 in-lbf torque.</p>
           <figure class="a-fig">
             <img src="../assets/img/wrench/05-ti-loads.png" alt="ANSYS setup of the Ti-6Al-4V wrench: displacement support A on the top face of the drive and a 37.5 lbf force B on the end face of the handle" width="1632" height="645" loading="lazy" />
-            <figcaption><span class="mono">Figure 5</span> Loads and boundary conditions in ANSYS.</figcaption>
+            <figcaption><span class="mono">Figure 7</span> Loads and boundary conditions for the Ti-6Al-4V design in ANSYS.</figcaption>
           </figure>
 
           <h3 id="stress-contour">Max Normal Stress Contour</h3>
@@ -542,7 +550,7 @@ fprintf(<span class="ml-str">&#x27;material cost = $%.2f\n&#x27;</span>, cost);<
           <p>The highest stress is at the fillet where the drive meets the handle.</p>
           <figure class="a-fig">
             <img src="../assets/img/wrench/06-ti-stress.png" alt="ANSYS equivalent von Mises stress contour near the drive, with a maximum of 118,890 psi at the fillet at the base of the drive" width="1633" height="637" loading="lazy" />
-            <figcaption><span class="mono">Figure 6</span> Equivalent (von Mises) stress near the drive, in psi.</figcaption>
+            <figcaption><span class="mono">Figure 8</span> Equivalent (von Mises) stress near the drive for the Ti-6Al-4V design, in psi.</figcaption>
           </figure>
 
           <h3 id="fem-results">FEM Results</h3>
@@ -550,7 +558,7 @@ fprintf(<span class="ml-str">&#x27;material cost = $%.2f\n&#x27;</span>, cost);<
           <p>The FEM gives a maximum stress of 118.9 ksi at the drive fillet and a load point deflection of 1.49 in, compared with 39.57 ksi and 1.027 in from the hand calculation.</p>
           <figure class="a-fig">
             <img src="../assets/img/wrench/07-ti-deformation.png" alt="ANSYS total deformation of the Ti-6Al-4V wrench, from 0 at the drive to a maximum of 1.4917 in at the end of the handle" width="1631" height="637" loading="lazy" />
-            <figcaption><span class="mono">Figure 7</span> Total deformation, in inches.</figcaption>
+            <figcaption><span class="mono">Figure 9</span> Total deformation for the Ti-6Al-4V design, in inches.</figcaption>
           </figure>
 
           <h3 id="weight-cost">Weight, Cost and Sustainability</h3>
