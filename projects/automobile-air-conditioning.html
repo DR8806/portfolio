@@ -66,10 +66,11 @@
           <li><a href="#r1234yf"><span class="toc-num mono">5</span><span>R-1234yf Calculations</span></a>
             <ol class="toc-sub">
               <li><a href="#r1234yf-pressures"><span class="toc-num mono">5.1</span><span>Operating Pressures</span></a></li>
-              <li><a href="#r1234yf-states"><span class="toc-num mono">5.2</span><span>State Properties</span></a></li>
+              <li><a href="#r1234yf-states"><span class="toc-num mono">5.2</span><span>Thermodynamic States</span></a></li>
               <li><a href="#r1234yf-performance"><span class="toc-num mono">5.3</span><span>System Performance</span></a></li>
             </ol>
           </li>
+          <li><a href="#property-tables"><span class="toc-num mono">6</span><span>R-1234yf Property Tables</span></a></li>
           </ol>
         </nav>
         <div class="a-doc-body">
@@ -126,75 +127,58 @@
 
         <section class="a-section">
           <h2 id="r1234yf"><span class="a-num">5</span>R-1234yf Calculations</h2>
-          <p>The same cycle is now worked out with R-1234yf, keeping the cooling at 6.50 kW, the evaporator at 5 &deg;C and the condenser at 50 &deg;C.</p>
-          <p class="a-note"><span class="mono">Note</span><span>The R-1234yf properties here come from CoolProp, which uses the same R-1234yf property model as NIST REFPROP. Its enthalpy and entropy start from 200 kJ/kg and 1.000 kJ/(kg&middot;K) for saturated liquid at 0 &deg;C. Tables that start from a different point will list different h and s values, but every calculation below uses differences in h and s, so the results are the same.</span></p>
+          <p>The same cycle is now worked out with R-1234yf, keeping the cooling at 6.50 kW, the evaporator at 5 &deg;C and the condenser at 50 &deg;C. All property values come from the R-1234yf property tables in Section 6.</p>
 
           <h3 id="r1234yf-pressures"><span class="a-num">5.1</span>Operating Pressures</h3>
-          <p>The evaporator pressure is the saturation pressure at 5 &deg;C:</p>
-          <p class="eq">P<sub>1</sub> = P<sub>4</sub> = P<sub>sat</sub>(5 &deg;C) = 3.730 bar absolute</p>
-          <p>The condenser pressure is the saturation pressure at 50 &deg;C:</p>
+          <p>From the saturated temperature table:</p>
+          <p class="eq">P<sub>1</sub> = P<sub>4</sub> = P<sub>sat</sub>(5 &deg;C) = 3.731 bar absolute</p>
           <p class="eq">P<sub>2</sub> = P<sub>3</sub> = P<sub>sat</sub>(50 &deg;C) = 13.023 bar absolute</p>
-          <p>The compressor pressure ratio is:</p>
-          <p class="eq">r<sub>p</sub> = <span class="frac"><span>P<sub>2</sub></span><span>P<sub>1</sub></span></span> = <span class="frac"><span>13.023</span><span>3.730</span></span> = 3.49</p>
-          <p>This is 4.0% lower than the R-134a pressure ratio of 3.64. R-1234yf has a higher pressure in the evaporator and a lower pressure in the condenser, so the compressor does not have to raise the pressure as much.</p>
+          <p class="eq">r<sub>p</sub> = <span class="frac"><span>P<sub>2</sub></span><span>P<sub>1</sub></span></span> = <span class="frac"><span>13.023</span><span>3.731</span></span> = 3.49</p>
 
-          <h3 id="r1234yf-states"><span class="a-num">5.2</span>State Properties</h3>
-          <p>State 1 is saturated vapor at 5 &deg;C, entering the compressor:</p>
-          <p class="eq">h<sub>1</sub> = 366.73 kJ/kg &nbsp;&nbsp;&nbsp; s<sub>1</sub> = 1.5995 kJ/(kg&middot;K) &nbsp;&nbsp;&nbsp; v<sub>1</sub> = 0.04824 m&sup3;/kg</p>
-          <p>State 3 is saturated liquid at 50 &deg;C, leaving the condenser:</p>
-          <p class="eq">h<sub>3</sub> = 270.02 kJ/kg</p>
-          <p>State 4 leaves the expansion valve with the same enthalpy as state 3, so h<sub>4</sub> = 270.02 kJ/kg. At 5 &deg;C, saturated liquid has h<sub>f</sub> = 206.55 kJ/kg and saturated vapor has h<sub>g</sub> = 366.73 kJ/kg. State 4 is between them, so it is a mix of liquid and vapor with quality:</p>
-          <p class="eq">x<sub>4</sub> = <span class="frac"><span>h<sub>4</sub> &minus; h<sub>f</sub></span><span>h<sub>g</sub> &minus; h<sub>f</sub></span></span> = <span class="frac"><span>270.02 &minus; 206.55</span><span>366.73 &minus; 206.55</span></span> = 0.396</p>
-          <p>State 2s is the compressor outlet if the compression were isentropic, so s<sub>2s</sub> = s<sub>1</sub> = 1.5995 kJ/(kg&middot;K) at the condenser pressure. At 50 &deg;C, saturated liquid has s<sub>f</sub> = 1.2318 kJ/(kg&middot;K) and saturated vapor has s<sub>g</sub> = 1.6104 kJ/(kg&middot;K). Since s<sub>2s</sub> is less than s<sub>g</sub>, state 2s is inside the saturation dome, not in the superheated region. It is a mix at 50 &deg;C with quality:</p>
-          <p class="eq">x<sub>2s</sub> = <span class="frac"><span>s<sub>2s</sub> &minus; s<sub>f</sub></span><span>s<sub>g</sub> &minus; s<sub>f</sub></span></span> = <span class="frac"><span>1.5995 &minus; 1.2318</span><span>1.6104 &minus; 1.2318</span></span> = 0.971</p>
-          <p>Using h<sub>f</sub> = 270.02 kJ/kg and h<sub>g</sub> = 392.34 kJ/kg at 50 &deg;C:</p>
-          <p class="eq">h<sub>2s</sub> = h<sub>f</sub> + x<sub>2s</sub>(h<sub>g</sub> &minus; h<sub>f</sub>) = 270.02 + 0.971(392.34 &minus; 270.02) = 388.82 kJ/kg</p>
-          <p>This is different from R-134a, where the isentropic outlet is superheated vapor.</p>
-          <p>State 2 is the actual compressor outlet. Solving the isentropic efficiency for h<sub>2</sub>:</p>
-          <p class="eq">&eta;<sub>c</sub> = <span class="frac"><span>h<sub>2s</sub> &minus; h<sub>1</sub></span><span>h<sub>2</sub> &minus; h<sub>1</sub></span></span> &nbsp;&nbsp;&nbsp; h<sub>2</sub> = h<sub>1</sub> + <span class="frac"><span>h<sub>2s</sub> &minus; h<sub>1</sub></span><span>&eta;<sub>c</sub></span></span> = 366.73 + <span class="frac"><span>388.82 &minus; 366.73</span><span>0.75</span></span> = 396.18 kJ/kg</p>
-          <p>Since h<sub>2</sub> is above h<sub>g</sub> = 392.34 kJ/kg, the actual outlet is superheated vapor, at about 53.1 &deg;C.</p>
+          <h3 id="r1234yf-states"><span class="a-num">5.2</span>Thermodynamic States</h3>
+          <p>State 1, saturated vapor at 5 &deg;C:</p>
+          <p class="eq">h<sub>1</sub> = 366.52 kJ/kg &nbsp;&nbsp;&nbsp; s<sub>1</sub> = 1.5987 kJ/(kg&middot;K) &nbsp;&nbsp;&nbsp; v<sub>1</sub> = 0.04824 m&sup3;/kg</p>
+          <p>State 3, saturated liquid at 50 &deg;C:</p>
+          <p class="eq">h<sub>3</sub> = 269.85 kJ/kg</p>
+          <p>State 4, after the expansion valve, h<sub>4</sub> = h<sub>3</sub> = 269.85 kJ/kg. At 5 &deg;C, h<sub>f</sub> = 206.51 kJ/kg and h<sub>g</sub> = 366.52 kJ/kg:</p>
+          <p class="eq">x<sub>4</sub> = <span class="frac"><span>h<sub>4</sub> &minus; h<sub>f</sub></span><span>h<sub>g</sub> &minus; h<sub>f</sub></span></span> = <span class="frac"><span>269.85 &minus; 206.51</span><span>366.52 &minus; 206.51</span></span> = 0.396</p>
+          <p>State 2s, isentropic compressor outlet, s<sub>2s</sub> = s<sub>1</sub> = 1.5987 kJ/(kg&middot;K). At 50 &deg;C, s<sub>f</sub> = 1.2312 and s<sub>g</sub> = 1.6092 kJ/(kg&middot;K). Since s<sub>f</sub> &lt; s<sub>2s</sub> &lt; s<sub>g</sub>, state 2s is inside the saturation dome, not in the superheated region:</p>
+          <p class="eq">x<sub>2s</sub> = <span class="frac"><span>s<sub>2s</sub> &minus; s<sub>f</sub></span><span>s<sub>g</sub> &minus; s<sub>f</sub></span></span> = <span class="frac"><span>1.5987 &minus; 1.2312</span><span>1.6092 &minus; 1.2312</span></span> = 0.9722</p>
+          <p class="eq">h<sub>2s</sub> = h<sub>f</sub> + x<sub>2s</sub>(h<sub>g</sub> &minus; h<sub>f</sub>) = 269.85 + 0.9722(391.98 &minus; 269.85) = 388.58 kJ/kg</p>
+          <p>State 2, actual compressor outlet, using &eta;<sub>c</sub> = 0.75:</p>
+          <p class="eq">h<sub>2</sub> = h<sub>1</sub> + <span class="frac"><span>h<sub>2s</sub> &minus; h<sub>1</sub></span><span>&eta;<sub>c</sub></span></span> = 366.52 + <span class="frac"><span>388.58 &minus; 366.52</span><span>0.75</span></span> = 395.93 kJ/kg</p>
           <div class="a-table-wrap">
             <table class="a-table sheet">
-              <thead><tr><th>State</th><th>Description</th><th>P (bar abs)</th><th>T (&deg;C)</th><th>h (kJ/kg)</th><th>s (kJ/(kg&middot;K))</th><th>Quality</th></tr></thead>
+              <thead><tr><th>State</th><th>Description</th><th>P (bar abs)</th><th>T (&deg;C)</th><th>h (kJ/kg)</th></tr></thead>
               <tbody>
-                <tr><td>1</td><td>Saturated vapor, compressor inlet</td><td>3.730</td><td>5</td><td>366.73</td><td>1.5995</td><td>1</td></tr>
-                <tr><td>2s</td><td>Isentropic compressor outlet, liquid-vapor mix</td><td>13.023</td><td>50</td><td>388.82</td><td>1.5995</td><td>0.971</td></tr>
-                <tr><td>2</td><td>Actual compressor outlet, superheated vapor</td><td>13.023</td><td>53.1</td><td>396.18</td><td>&ndash;</td><td>&ndash;</td></tr>
-                <tr><td>3</td><td>Saturated liquid, condenser outlet</td><td>13.023</td><td>50</td><td>270.02</td><td>&ndash;</td><td>0</td></tr>
-                <tr><td>4</td><td>Expansion valve outlet, liquid-vapor mix</td><td>3.730</td><td>5</td><td>270.02</td><td>&ndash;</td><td>0.396</td></tr>
+                <tr><td>1</td><td>Saturated vapor, compressor inlet</td><td>3.731</td><td>5</td><td>366.52</td></tr>
+                <tr><td>2s</td><td>Isentropic compressor outlet</td><td>13.023</td><td>&ndash;</td><td>388.58</td></tr>
+                <tr><td>2</td><td>Actual compressor outlet</td><td>13.023</td><td>&ndash;</td><td>395.93</td></tr>
+                <tr><td>3</td><td>Saturated liquid, condenser outlet</td><td>13.023</td><td>50</td><td>269.85</td></tr>
+                <tr><td>4</td><td>Expansion valve outlet</td><td>3.731</td><td>&ndash;</td><td>269.85</td></tr>
               </tbody>
             </table>
           </div>
 
           <h3 id="r1234yf-performance"><span class="a-num">5.3</span>System Performance</h3>
-          <p>The refrigeration effect is the heat absorbed per kilogram of refrigerant in the evaporator:</p>
-          <p class="eq">q<sub>e</sub> = h<sub>1</sub> &minus; h<sub>4</sub> = 366.73 &minus; 270.02 = 96.71 kJ/kg</p>
-          <p>The mass flow rate needed for 6.50 kW of cooling is:</p>
-          <p class="eq">&#7745; = <span class="frac"><span>Q&#775;<sub>e</sub></span><span>q<sub>e</sub></span></span> = <span class="frac"><span>6.50</span><span>96.71</span></span> = 0.06721 kg/s</p>
-          <p>The compressor power is:</p>
-          <p class="eq">&#7814;<sub>c</sub> = &#7745;(h<sub>2</sub> &minus; h<sub>1</sub>) = 0.06721(396.18 &minus; 366.73) = 1.98 kW</p>
-          <p>The cooling coefficient of performance is:</p>
+          <p class="eq">q<sub>e</sub> = h<sub>1</sub> &minus; h<sub>4</sub> = 366.52 &minus; 269.85 = 96.67 kJ/kg</p>
+          <p class="eq">&#7745; = <span class="frac"><span>Q&#775;<sub>e</sub></span><span>q<sub>e</sub></span></span> = <span class="frac"><span>6.50</span><span>96.67</span></span> = 0.06724 kg/s</p>
+          <p class="eq">&#7814;<sub>c</sub> = &#7745;(h<sub>2</sub> &minus; h<sub>1</sub>) = 0.06724(395.93 &minus; 366.52) = 1.98 kW</p>
           <p class="eq">COP<sub>R</sub> = <span class="frac"><span>Q&#775;<sub>e</sub></span><span>&#7814;<sub>c</sub></span></span> = <span class="frac"><span>6.50</span><span>1.98</span></span> = 3.28</p>
-          <p>The condenser rejects the heat absorbed in the evaporator plus the compressor work:</p>
           <p class="eq">Q&#775;<sub>c</sub> = Q&#775;<sub>e</sub> + &#7814;<sub>c</sub> = 6.50 + 1.98 = 8.48 kW</p>
-          <p>The volume flow rate at the compressor inlet is:</p>
-          <p class="eq">V&#775;<sub>1</sub> = &#7745;v<sub>1</sub> = (0.06721)(0.04824) = 0.003242 m&sup3;/s = 11.67 m&sup3;/h</p>
-          <div class="a-table-wrap">
-            <table class="a-table sheet">
-              <thead><tr><th>Quantity</th><th>R-1234yf result</th></tr></thead>
-              <tbody>
-                <tr><td>Evaporator pressure (bar absolute)</td><td>3.730</td></tr>
-                <tr><td>Condenser pressure (bar absolute)</td><td>13.023</td></tr>
-                <tr><td>Refrigeration effect (kJ/kg)</td><td>96.71</td></tr>
-                <tr><td>Refrigerant mass flow rate (kg/s)</td><td>0.06721</td></tr>
-                <tr><td>Compressor discharge enthalpy (kJ/kg)</td><td>396.18</td></tr>
-                <tr><td>Compressor power (kW)</td><td>1.98</td></tr>
-                <tr><td>Cooling COP</td><td>3.28</td></tr>
-                <tr><td>Condenser heat rejection (kW)</td><td>8.48</td></tr>
-                <tr><td>Compressor inlet volume flow (m&sup3;/h)</td><td>11.67</td></tr>
-                <tr><td>Compressor pressure ratio</td><td>3.49</td></tr>
-              </tbody>
-            </table>
+          <p class="eq">V&#775;<sub>1</sub> = &#7745;v<sub>1</sub> = (0.06724)(0.04824) = 0.00324 m&sup3;/s</p>
+        </section>
+
+        <section class="a-section">
+          <h2 id="property-tables"><span class="a-num">6</span>R-1234yf Property Tables</h2>
+          <p>The R-1234yf property tables supplied with the assignment.</p>
+          <div class="doc-embed">
+            <div class="doc-head mono"><span>R-1234yf Property Tables</span><span>25 pages &middot; PDF</span></div>
+            <iframe src="../assets/docs/R-1234yf_Property_Tables_MAE_2210.pdf#view=FitH&amp;navpanes=0" title="R-1234yf property tables" loading="lazy"></iframe>
+          </div>
+          <div class="doc-actions">
+            <a class="btn primary" href="../assets/docs/R-1234yf_Property_Tables_MAE_2210.pdf" download>Download PDF</a>
+            <a class="btn" href="../assets/docs/R-1234yf_Property_Tables_MAE_2210.pdf" target="_blank" rel="noopener">Open full screen &#8599;</a>
           </div>
         </section>
 
