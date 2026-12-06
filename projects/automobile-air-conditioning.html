@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Automobile Air-Conditioning System — Davis Rattanavijai</title>
-  <meta name="description" content="Automobile Air-Conditioning System. Coming soon." />
+  <meta name="description" content="Redesigning a car air-conditioning system to use R-1234yf in place of R-134a while giving the same cooling." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
@@ -46,12 +46,161 @@
   <main>
     <section class="p-hero">
       <div class="wrap">
-        <div class="crumbs mono"><a href="../index.html#classwork">Index</a><span class="sep">/</span><span>Classwork</span><span class="sep">/</span><span>ENGRD 2210</span></div>
+        <div class="crumbs mono"><a href="../index.html#classwork">Index</a><span class="sep">/</span><span>Classwork</span></div>
         <h1 class="display p-title">Automobile Air-Conditioning System</h1>
         <!-- EDIT: description -->
-        <p class="p-desc">Coming soon.</p>
+        <p class="p-desc">Redesigning a car air-conditioning system to use R-1234yf in place of R-134a while giving the same cooling. Project for MAE 2210.</p>
       </div>
     </section>
+
+    <article class="article">
+      <div class="wrap a-doc">
+        <nav class="toc" aria-label="Contents">
+          <button type="button" class="toc-toggle mono" aria-expanded="false">Contents<span class="caret" aria-hidden="true">&#9662;</span></button>
+          <p class="toc-head mono">Contents</p>
+          <ol class="toc-list">
+          <li><a href="#introduction"><span class="toc-num mono">1</span><span>Introduction</span></a></li>
+          <li><a href="#assumptions"><span class="toc-num mono">2</span><span>Assumptions</span></a></li>
+          <li><a href="#design-requirements"><span class="toc-num mono">3</span><span>Fixed Design Requirements</span></a></li>
+          <li><a href="#r134a-baseline"><span class="toc-num mono">4</span><span>R-134a Baseline</span></a></li>
+          <li><a href="#r1234yf"><span class="toc-num mono">5</span><span>R-1234yf Calculations</span></a>
+            <ol class="toc-sub">
+              <li><a href="#r1234yf-pressures"><span class="toc-num mono">5.1</span><span>Operating Pressures</span></a></li>
+              <li><a href="#r1234yf-states"><span class="toc-num mono">5.2</span><span>State Properties</span></a></li>
+              <li><a href="#r1234yf-performance"><span class="toc-num mono">5.3</span><span>System Performance</span></a></li>
+            </ol>
+          </li>
+          </ol>
+        </nav>
+        <div class="a-doc-body">
+
+        <section class="a-section">
+          <h2 id="introduction"><span class="a-num">1</span>Introduction</h2>
+          <!-- EDIT: introduction -->
+          <p>Car air-conditioning systems have long used the refrigerant R-134a. Newer cars use R-1234yf instead, because it has a much lower global warming potential. In this project, an R-134a system is redesigned to use R-1234yf. The new system has to give the same cooling, 6.50 kW, with the evaporator and condenser at the same temperatures as before. The R-134a system is given as a baseline, and the R-1234yf system is worked out from it to see what changes when only the refrigerant changes.</p>
+          <p>The system is a vapor-compression refrigeration cycle with four parts. The refrigerant flows through them in order, from state 1 to state 4 and back to state 1.</p>
+          <ul>
+            <li>Compressor (1 to 2): raises the pressure of the refrigerant vapor. This is where the work goes in.</li>
+            <li>Condenser (2 to 3): rejects heat to the outside air, and the refrigerant condenses to a liquid.</li>
+            <li>Expansion valve (3 to 4): drops the pressure, and part of the liquid flashes to vapor.</li>
+            <li>Evaporator (4 to 1): absorbs heat from the cabin air, and the rest of the liquid boils to vapor.</li>
+          </ul>
+          <figure class="a-fig a-fig--wide">
+            <a href="../assets/img/automobile-ac/01-cycle-diagram.webp" target="_blank" rel="noopener"><img src="../assets/img/automobile-ac/01-cycle-diagram.webp" alt="Cycle diagram: compressor with efficiency 0.75 to condenser at 50 °C, to expansion valve with h4 = h3, to evaporator at 5 °C, and back to the compressor, with states 1 to 4 marked" width="966" height="400" loading="lazy" /></a>
+            <figcaption><span class="mono">Figure 1</span> The vapor-compression cycle and its four states. From the assignment.</figcaption>
+          </figure>
+        </section>
+
+        <section class="a-section">
+          <h2 id="assumptions"><span class="a-num">2</span>Assumptions</h2>
+          <p>These assumptions are used for both refrigerants:</p>
+          <ul>
+            <li>The system runs at steady state.</li>
+            <li>Pressure losses in the evaporator, condenser and connecting lines are negligible.</li>
+            <li>Saturated vapor enters the compressor (no superheat).</li>
+            <li>Saturated liquid leaves the condenser (no subcooling).</li>
+            <li>The expansion valve does not change the enthalpy: h<sub>4</sub> = h<sub>3</sub>.</li>
+            <li>The compressor isentropic efficiency is 75% for both refrigerants.</li>
+            <li>Changes in kinetic and potential energy are negligible.</li>
+          </ul>
+        </section>
+
+        <section class="a-section">
+          <h2 id="design-requirements"><span class="a-num">3</span>Fixed Design Requirements</h2>
+          <p>These requirements are the same for the original R-134a system and the new R-1234yf system.</p>
+          <figure class="a-fig">
+            <a href="../assets/img/automobile-ac/02-design-requirements.webp" target="_blank" rel="noopener"><img src="../assets/img/automobile-ac/02-design-requirements.webp" alt="Table of fixed design requirements: cooling capacity 6.50 kW, evaporator 5 °C, condenser 50 °C, 0 K superheat, 0 K subcooling, compressor efficiency 0.75, isenthalpic expansion valve" width="800" height="348" loading="lazy" /></a>
+            <figcaption><span class="mono">Figure 2</span> Fixed design requirements for both systems. From the assignment.</figcaption>
+          </figure>
+          <p>Both saturation temperatures are held fixed when the refrigerant changes. In a real car, the condenser temperature depends on the outside air temperature, the airflow through the condenser and how much heat it rejects. Holding it fixed here means any change in the results comes from the refrigerant alone.</p>
+        </section>
+
+        <section class="a-section">
+          <h2 id="r134a-baseline"><span class="a-num">4</span>R-134a Baseline</h2>
+          <p>The R-134a results were given with the assignment, from the R-134a property tables in the course text.</p>
+          <figure class="a-fig a-fig--wide">
+            <a href="../assets/img/automobile-ac/03-r134a-baseline-summary.webp" target="_blank" rel="noopener"><img src="../assets/img/automobile-ac/03-r134a-baseline-summary.webp" alt="R-134a baseline results: evaporator pressure 3.626 bar, condenser pressure 13.189 bar, refrigeration effect 129.20 kJ/kg, mass flow 0.05031 kg/s, discharge enthalpy 286.22 kJ/kg, compressor power 1.79 kW, COP 3.63, condenser heat rejection 8.29 kW, inlet volume flow 10.19 m³/h, pressure ratio 3.64" width="1444" height="654" loading="lazy" /></a>
+            <figcaption><span class="mono">Figure 3</span> R-134a baseline summary. From the assignment.</figcaption>
+          </figure>
+        </section>
+
+        <section class="a-section">
+          <h2 id="r1234yf"><span class="a-num">5</span>R-1234yf Calculations</h2>
+          <p>The same cycle is now worked out with R-1234yf, keeping the cooling at 6.50 kW, the evaporator at 5 &deg;C and the condenser at 50 &deg;C.</p>
+          <p class="a-note"><span class="mono">Note</span><span>The R-1234yf properties here come from CoolProp, which uses the same R-1234yf property model as NIST REFPROP. Its enthalpy and entropy start from 200 kJ/kg and 1.000 kJ/(kg&middot;K) for saturated liquid at 0 &deg;C. Tables that start from a different point will list different h and s values, but every calculation below uses differences in h and s, so the results are the same.</span></p>
+
+          <h3 id="r1234yf-pressures"><span class="a-num">5.1</span>Operating Pressures</h3>
+          <p>The evaporator pressure is the saturation pressure at 5 &deg;C:</p>
+          <p class="eq">P<sub>1</sub> = P<sub>4</sub> = P<sub>sat</sub>(5 &deg;C) = 3.730 bar absolute</p>
+          <p>The condenser pressure is the saturation pressure at 50 &deg;C:</p>
+          <p class="eq">P<sub>2</sub> = P<sub>3</sub> = P<sub>sat</sub>(50 &deg;C) = 13.023 bar absolute</p>
+          <p>The compressor pressure ratio is:</p>
+          <p class="eq">r<sub>p</sub> = <span class="frac"><span>P<sub>2</sub></span><span>P<sub>1</sub></span></span> = <span class="frac"><span>13.023</span><span>3.730</span></span> = 3.49</p>
+          <p>This is 4.0% lower than the R-134a pressure ratio of 3.64. R-1234yf has a higher pressure in the evaporator and a lower pressure in the condenser, so the compressor does not have to raise the pressure as much.</p>
+
+          <h3 id="r1234yf-states"><span class="a-num">5.2</span>State Properties</h3>
+          <p>State 1 is saturated vapor at 5 &deg;C, entering the compressor:</p>
+          <p class="eq">h<sub>1</sub> = 366.73 kJ/kg &nbsp;&nbsp;&nbsp; s<sub>1</sub> = 1.5995 kJ/(kg&middot;K) &nbsp;&nbsp;&nbsp; v<sub>1</sub> = 0.04824 m&sup3;/kg</p>
+          <p>State 3 is saturated liquid at 50 &deg;C, leaving the condenser:</p>
+          <p class="eq">h<sub>3</sub> = 270.02 kJ/kg</p>
+          <p>State 4 leaves the expansion valve with the same enthalpy as state 3, so h<sub>4</sub> = 270.02 kJ/kg. At 5 &deg;C, saturated liquid has h<sub>f</sub> = 206.55 kJ/kg and saturated vapor has h<sub>g</sub> = 366.73 kJ/kg. State 4 is between them, so it is a mix of liquid and vapor with quality:</p>
+          <p class="eq">x<sub>4</sub> = <span class="frac"><span>h<sub>4</sub> &minus; h<sub>f</sub></span><span>h<sub>g</sub> &minus; h<sub>f</sub></span></span> = <span class="frac"><span>270.02 &minus; 206.55</span><span>366.73 &minus; 206.55</span></span> = 0.396</p>
+          <p>State 2s is the compressor outlet if the compression were isentropic, so s<sub>2s</sub> = s<sub>1</sub> = 1.5995 kJ/(kg&middot;K) at the condenser pressure. At 50 &deg;C, saturated liquid has s<sub>f</sub> = 1.2318 kJ/(kg&middot;K) and saturated vapor has s<sub>g</sub> = 1.6104 kJ/(kg&middot;K). Since s<sub>2s</sub> is less than s<sub>g</sub>, state 2s is inside the saturation dome, not in the superheated region. It is a mix at 50 &deg;C with quality:</p>
+          <p class="eq">x<sub>2s</sub> = <span class="frac"><span>s<sub>2s</sub> &minus; s<sub>f</sub></span><span>s<sub>g</sub> &minus; s<sub>f</sub></span></span> = <span class="frac"><span>1.5995 &minus; 1.2318</span><span>1.6104 &minus; 1.2318</span></span> = 0.971</p>
+          <p>Using h<sub>f</sub> = 270.02 kJ/kg and h<sub>g</sub> = 392.34 kJ/kg at 50 &deg;C:</p>
+          <p class="eq">h<sub>2s</sub> = h<sub>f</sub> + x<sub>2s</sub>(h<sub>g</sub> &minus; h<sub>f</sub>) = 270.02 + 0.971(392.34 &minus; 270.02) = 388.82 kJ/kg</p>
+          <p>This is different from R-134a, where the isentropic outlet is superheated vapor.</p>
+          <p>State 2 is the actual compressor outlet. Solving the isentropic efficiency for h<sub>2</sub>:</p>
+          <p class="eq">&eta;<sub>c</sub> = <span class="frac"><span>h<sub>2s</sub> &minus; h<sub>1</sub></span><span>h<sub>2</sub> &minus; h<sub>1</sub></span></span> &nbsp;&nbsp;&nbsp; h<sub>2</sub> = h<sub>1</sub> + <span class="frac"><span>h<sub>2s</sub> &minus; h<sub>1</sub></span><span>&eta;<sub>c</sub></span></span> = 366.73 + <span class="frac"><span>388.82 &minus; 366.73</span><span>0.75</span></span> = 396.18 kJ/kg</p>
+          <p>Since h<sub>2</sub> is above h<sub>g</sub> = 392.34 kJ/kg, the actual outlet is superheated vapor, at about 53.1 &deg;C.</p>
+          <div class="a-table-wrap">
+            <table class="a-table sheet">
+              <thead><tr><th>State</th><th>Description</th><th>P (bar abs)</th><th>T (&deg;C)</th><th>h (kJ/kg)</th><th>s (kJ/(kg&middot;K))</th><th>Quality</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>Saturated vapor, compressor inlet</td><td>3.730</td><td>5</td><td>366.73</td><td>1.5995</td><td>1</td></tr>
+                <tr><td>2s</td><td>Isentropic compressor outlet, liquid-vapor mix</td><td>13.023</td><td>50</td><td>388.82</td><td>1.5995</td><td>0.971</td></tr>
+                <tr><td>2</td><td>Actual compressor outlet, superheated vapor</td><td>13.023</td><td>53.1</td><td>396.18</td><td>&ndash;</td><td>&ndash;</td></tr>
+                <tr><td>3</td><td>Saturated liquid, condenser outlet</td><td>13.023</td><td>50</td><td>270.02</td><td>&ndash;</td><td>0</td></tr>
+                <tr><td>4</td><td>Expansion valve outlet, liquid-vapor mix</td><td>3.730</td><td>5</td><td>270.02</td><td>&ndash;</td><td>0.396</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="r1234yf-performance"><span class="a-num">5.3</span>System Performance</h3>
+          <p>The refrigeration effect is the heat absorbed per kilogram of refrigerant in the evaporator:</p>
+          <p class="eq">q<sub>e</sub> = h<sub>1</sub> &minus; h<sub>4</sub> = 366.73 &minus; 270.02 = 96.71 kJ/kg</p>
+          <p>The mass flow rate needed for 6.50 kW of cooling is:</p>
+          <p class="eq">&#7745; = <span class="frac"><span>Q&#775;<sub>e</sub></span><span>q<sub>e</sub></span></span> = <span class="frac"><span>6.50</span><span>96.71</span></span> = 0.06721 kg/s</p>
+          <p>The compressor power is:</p>
+          <p class="eq">&#7814;<sub>c</sub> = &#7745;(h<sub>2</sub> &minus; h<sub>1</sub>) = 0.06721(396.18 &minus; 366.73) = 1.98 kW</p>
+          <p>The cooling coefficient of performance is:</p>
+          <p class="eq">COP<sub>R</sub> = <span class="frac"><span>Q&#775;<sub>e</sub></span><span>&#7814;<sub>c</sub></span></span> = <span class="frac"><span>6.50</span><span>1.98</span></span> = 3.28</p>
+          <p>The condenser rejects the heat absorbed in the evaporator plus the compressor work:</p>
+          <p class="eq">Q&#775;<sub>c</sub> = Q&#775;<sub>e</sub> + &#7814;<sub>c</sub> = 6.50 + 1.98 = 8.48 kW</p>
+          <p>The volume flow rate at the compressor inlet is:</p>
+          <p class="eq">V&#775;<sub>1</sub> = &#7745;v<sub>1</sub> = (0.06721)(0.04824) = 0.003242 m&sup3;/s = 11.67 m&sup3;/h</p>
+          <div class="a-table-wrap">
+            <table class="a-table sheet">
+              <thead><tr><th>Quantity</th><th>R-1234yf result</th></tr></thead>
+              <tbody>
+                <tr><td>Evaporator pressure (bar absolute)</td><td>3.730</td></tr>
+                <tr><td>Condenser pressure (bar absolute)</td><td>13.023</td></tr>
+                <tr><td>Refrigeration effect (kJ/kg)</td><td>96.71</td></tr>
+                <tr><td>Refrigerant mass flow rate (kg/s)</td><td>0.06721</td></tr>
+                <tr><td>Compressor discharge enthalpy (kJ/kg)</td><td>396.18</td></tr>
+                <tr><td>Compressor power (kW)</td><td>1.98</td></tr>
+                <tr><td>Cooling COP</td><td>3.28</td></tr>
+                <tr><td>Condenser heat rejection (kW)</td><td>8.48</td></tr>
+                <tr><td>Compressor inlet volume flow (m&sup3;/h)</td><td>11.67</td></tr>
+                <tr><td>Compressor pressure ratio</td><td>3.49</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        </div>
+      </div>
+    </article>
 
     <nav class="p-nav">
       <div class="wrap">
