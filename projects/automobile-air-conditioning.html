@@ -70,7 +70,15 @@
               <li><a href="#r1234yf-performance"><span class="toc-num mono">5.3</span><span>System Performance</span></a></li>
             </ol>
           </li>
-          <li><a href="#property-tables"><span class="toc-num mono">6</span><span>R-1234yf Property Tables</span></a></li>
+          <li><a href="#comparison"><span class="toc-num mono">6</span><span>Comparison</span></a>
+            <ol class="toc-sub">
+              <li><a href="#comparison-performance"><span class="toc-num mono">6.1</span><span>Performance</span></a></li>
+              <li><a href="#comparison-displacement"><span class="toc-num mono">6.2</span><span>Compressor Displacement</span></a></li>
+              <li><a href="#comparison-pressures"><span class="toc-num mono">6.3</span><span>Operating Pressures</span></a></li>
+              <li><a href="#comparison-discussion"><span class="toc-num mono">6.4</span><span>Discussion</span></a></li>
+            </ol>
+          </li>
+          <li><a href="#property-tables"><span class="toc-num mono">7</span><span>R-1234yf Property Tables</span></a></li>
           </ol>
         </nav>
         <div class="a-doc-body">
@@ -127,7 +135,7 @@
 
         <section class="a-section">
           <h2 id="r1234yf"><span class="a-num">5</span>R-1234yf Calculations</h2>
-          <p>The same cycle is now worked out with R-1234yf, keeping the cooling at 6.50 kW, the evaporator at 5 &deg;C and the condenser at 50 &deg;C. All property values come from the R-1234yf property tables in Section 6.</p>
+          <p>The same cycle is now worked out with R-1234yf, keeping the cooling at 6.50 kW, the evaporator at 5 &deg;C and the condenser at 50 &deg;C. All property values come from the R-1234yf property tables in Section 7.</p>
 
           <h3 id="r1234yf-pressures"><span class="a-num">5.1</span>Operating Pressures</h3>
           <p>From the saturated temperature table:</p>
@@ -170,7 +178,51 @@
         </section>
 
         <section class="a-section">
-          <h2 id="property-tables"><span class="a-num">6</span>R-1234yf Property Tables</h2>
+          <h2 id="comparison"><span class="a-num">6</span>Comparison</h2>
+          <p>The R-1234yf results are compared with the R-134a baseline. Each percent change is (R-1234yf &divide; R-134a &minus; 1) &times; 100%.</p>
+
+          <h3 id="comparison-performance"><span class="a-num">6.1</span>Performance</h3>
+          <div class="a-table-wrap">
+            <table class="a-table sheet">
+              <thead><tr><th>Quantity</th><th>R-134a</th><th>R-1234yf</th><th>% change</th></tr></thead>
+              <tbody>
+                <tr><td>Refrigeration effect, q<sub>e</sub> (kJ/kg)</td><td>129.20</td><td>96.67</td><td>&minus;25.18%</td></tr>
+                <tr><td>Mass flow rate, &#7745; (kg/s)</td><td>0.05031</td><td>0.06724</td><td>+33.65%</td></tr>
+                <tr><td>Compressor inlet volume flow, V&#775;<sub>1</sub> (m&sup3;/s)</td><td>0.002830</td><td>0.00324</td><td>+14.49%</td></tr>
+                <tr><td>Compressor power, &#7814;<sub>c</sub> (kW)</td><td>1.79</td><td>1.98</td><td>+10.61%</td></tr>
+                <tr><td>Cooling COP, COP<sub>R</sub></td><td>3.63</td><td>3.28</td><td>&minus;9.64%</td></tr>
+                <tr><td>Condenser heat rejection, Q&#775;<sub>c</sub> (kW)</td><td>8.29</td><td>8.48</td><td>+2.29%</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="comparison-displacement"><span class="a-num">6.2</span>Compressor Displacement</h3>
+          <p>The compressor inlet volume flow is V&#775;<sub>1</sub> = &eta;<sub>v</sub>V<sub>d</sub>N. If the compressor speed, N, and volumetric efficiency, &eta;<sub>v</sub>, stay the same, the displacement, V<sub>d</sub>, has to change by the same ratio as the volume flow:</p>
+          <p class="eq"><span class="frac"><span>V<sub>d,yf</sub></span><span>V<sub>d,134a</sub></span></span> = <span class="frac"><span>V&#775;<sub>1,yf</sub></span><span>V&#775;<sub>1,134a</sub></span></span> = <span class="frac"><span>0.00324</span><span>0.002830</span></span> = 1.145</p>
+          <p>The compressor needs about 14.5% more displacement to give the same 6.50 kW of cooling.</p>
+
+          <h3 id="comparison-pressures"><span class="a-num">6.3</span>Operating Pressures</h3>
+          <div class="a-table-wrap">
+            <table class="a-table sheet">
+              <thead><tr><th>Pressure</th><th>R-134a</th><th>R-1234yf</th><th>% change</th></tr></thead>
+              <tbody>
+                <tr><td>Evaporator, states 1 and 4 (bar abs)</td><td>3.626</td><td>3.731</td><td>+2.90%</td></tr>
+                <tr><td>Condenser, states 2 and 3 (bar abs)</td><td>13.189</td><td>13.023</td><td>&minus;1.26%</td></tr>
+                <tr><td>Pressure difference, &Delta;P (bar)</td><td>9.563</td><td>9.292</td><td>&minus;2.83%</td></tr>
+                <tr><td>Pressure ratio, r<sub>p</sub></td><td>3.64</td><td>3.49</td><td>&minus;4.12%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Both pressures change by only a few percent. The evaporator pressure goes up and the condenser pressure goes down, so the pressure difference and pressure ratio are both smaller with R-1234yf.</p>
+
+          <h3 id="comparison-discussion"><span class="a-num">6.4</span>Discussion</h3>
+          <p>The cooling capacity, 6.50 kW, and the evaporator temperature, 5 &deg;C, stay the same, but changing the refrigerant still changes the flow rates, the pressures and the power needed. This means the compressor and expansion valve have to change too.</p>
+          <p>Compressor: R-1234yf absorbs less heat per kilogram as it boils in the evaporator. Its latent heat at 5 &deg;C is h<sub>fg</sub> = 160.01 kJ/kg, and its refrigeration effect is 25.18% lower than R-134a&#8217;s. To give the same cooling, 33.65% more refrigerant has to flow through the system. The R-1234yf vapor entering the compressor takes up less volume per kilogram, 0.04824 m&sup3;/kg against 0.05625 m&sup3;/kg, but the larger mass flow still raises the inlet volume flow by 14.49%. At the same speed and volumetric efficiency, the compressor needs about 14.5% more displacement, and it uses 10.61% more power. The cooling COP drops by 9.64%, and the condenser has to reject 2.29% more heat.</p>
+          <p>Expansion valve: the valve has to pass 33.65% more mass flow, while the pressure drop across it falls by 2.83%, from 9.563 bar to 9.292 bar. The refrigerant also leaves the valve with more vapor in it, a quality of 0.396 against 0.329. To pass more flow with a smaller pressure drop, the valve needs a larger flow capacity and different settings, so the evaporator still gets enough refrigerant.</p>
+        </section>
+
+        <section class="a-section">
+          <h2 id="property-tables"><span class="a-num">7</span>R-1234yf Property Tables</h2>
           <p>The R-1234yf property tables supplied with the assignment.</p>
           <div class="doc-embed">
             <div class="doc-head mono"><span>R-1234yf Property Tables</span><span>25 pages &middot; PDF</span></div>
