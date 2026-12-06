@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HGM-18E Exploded Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: clinical, engineering-shop clear; built for screen-recording into a teardown video
+   IDEA: an assembly drawing sheet: numbered red balloons, leader lines, part list
+   PICTURE: the live exploded 3D motor fills the first screen
+   COLOUR and TYPE: white sheet, graphite ink, signal red balloons; IBM Plex Sans
+   LAYOUT: title, full-width stage, control strip, part list, then the 2D drawing */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14171a);--ink:light-dark(#1b1f23,#e8ebee);--muted:light-dark(#5f6873,#9aa3ad);--rule:light-dark(#d3d8de,#2e343a);--panel:light-dark(#f2f4f6,#1d2125);--accent:light-dark(#c8102e,#ff4d5e);--steel:light-dark(#d6dbe1,#9aa2ab);--cast:light-dark(#3b3f45,#555b63);--rubber:#5a3a2a;--oil:light-dark(#e9eef3,#232a31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:600;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px;font-weight:600}
+.sub{color:var(--muted);margin:0;font-size:15px}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.head{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;padding-bottom:14px}
+.meta{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:600}
+</style>
+<header class="band head" id="hdr">
+  <div>
+    <h1>Hydro-Gear HGM-18E geroler motor, exploded</h1>
+    <p class="sub">Drag to orbit, scroll to zoom, click a part to highlight it. Schematic model, not to scale.</p>
+  </div>
+  <div class="meta"><span>Model <b>HGM-18E-8802</b></span><span>Part no. <b>11018802</b></span><span>Type <b>LSHT, geroler, disc valve</b></span></div>
+</header>
+
+<style>
+.stage{position:relative;height:clamp(420px,64vh,760px);margin:0 max(4vw,16px);border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--bg);touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage svg.lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tags{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;left:0;top:0;display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:15px;font-weight:500;transition:opacity .2s}
+.tag i{font-style:normal;display:grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:14px;border:2px solid var(--accent);background:var(--bg);color:var(--accent);font-weight:700;font-size:14px}
+.tag span{background:color-mix(in srgb,var(--bg) 82%,transparent);padding:1px 6px;border-radius:5px}
+.stage.nonames .tag span,.stage.narrow .tag span{display:none}
+.stage.on-white{--bg:#fff;--ink:#1b1f23;--accent:#c8102e;background:#fff;color:#1b1f23}
+.stage.on-black{--bg:#0b0c0e;--ink:#eef0f2;--accent:#ff4d5e;background:#0b0c0e;color:#eef0f2}
+.stage.on-green{--bg:#00b140;--ink:#ffffff;--accent:#ffffff;background:#00b140;color:#fff}
+.stage.on-green .tag span{background:transparent;text-shadow:0 1px 2px #0008}
+.stage.on-green .tag i{background:#00b140}
+.info{position:absolute;left:14px;bottom:12px;right:14px;font-size:15px;pointer-events:none;min-height:24px}
+.info b{color:var(--accent)}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
+.exitclean{position:absolute;right:10px;top:10px;opacity:0;transition:opacity .2s}
+.exitclean:hover,.exitclean:focus-visible{opacity:.95}
+body.clean header,body.clean .ctl,body.clean .after{display:none}
+body.clean .stage{position:fixed;inset:0;height:100vh;margin:0;border:0;border-radius:0;z-index:5}
+body:not(.clean) .exitclean{display:none}
+</style>
+<div class="stage" id="stage">
+  <div class="load" id="load">Loading 3D model…</div>
+  <svg class="lead" id="lead"></svg>
+  <div class="tags" id="tags"></div>
+  <div class="info" id="info"></div>
+  <button class="exitclean" id="exitClean">Exit clean view (Esc)</button>
+</div>
+
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:14px max(4vw,16px) 0}
+.ctl label{display:flex;align-items:center;gap:10px;font-size:15px;flex:1 1 260px}
+.ctl input[type=range]{flex:1;accent-color:var(--accent);height:44px}
+.seg{display:flex;gap:0}
+.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+.lbl{font-size:14px;color:var(--muted);margin-right:8px;align-self:center}
+</style>
+<div class="ctl" id="ctl">
+  <label>Explode <input type="range" id="explode" min="0" max="100" value="85" aria-label="Explode amount"></label>
+  <button id="play">Play explode</button>
+  <button id="labels" aria-pressed="true">Labels</button>
+  <button id="names" aria-pressed="true">Names</button>
+  <button id="spin" aria-pressed="false">Spin</button>
+  <button id="reset">Reset view</button>
+  <span class="seg" role="group" aria-label="Background"><span class="lbl">Background</span><button data-bg="" aria-pressed="true">Page</button><button data-bg="on-white" aria-pressed="false">White</button><button data-bg="on-black" aria-pressed="false">Black</button><button data-bg="on-green" aria-pressed="false">Green screen</button></span>
+  <button id="clean">Clean view for recording</button>
+</div>
+
+<style>
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;list-style:none;padding:0;margin:14px 0 0}
+.parts button{width:100%;display:grid;grid-template-columns:30px 1fr;gap:2px 10px;text-align:left;padding:10px 12px;align-items:start;min-height:64px;background:transparent}
+.parts button[aria-pressed=true]{background:var(--panel);color:var(--ink);border-color:var(--accent)}
+.parts i{font-style:normal;grid-row:span 2;display:grid;place-items:center;width:28px;height:28px;border-radius:14px;border:2px solid var(--accent);color:var(--accent);font-weight:700;font-size:13px}
+.parts b{font-weight:600}
+.parts small{color:var(--muted);font-size:13.5px;line-height:1.35}
+</style>
+<section class="band after" aria-labelledby="plh">
+  <h2 id="plh">Part list</h2>
+  <p class="sub">Front (shaft end) to back (end cap), in the order the parts come apart.</p>
+  <ul class="parts" id="parts"></ul>
+</section>
+
+<style>
+.sheet{border:1px solid var(--rule);border-radius:12px;padding:clamp(8px,2vw,20px);overflow-x:auto}
+.sheet svg{display:block;width:100%;min-width:720px;height:auto}
+.note{color:var(--muted);font-size:14px;max-width:70ch;margin:14px 0 0}
+</style>
+<section class="band after" aria-labelledby="dgh">
+  <h2 id="dgh">2D labeled diagram</h2>
+  <p class="sub">The same numbering as the 3D model, as a flat assembly drawing with face views of the geroler set, valve plate and disc valve.</p>
+  <div class="sheet" style="margin-top:14px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 990" role="img" aria-label="Labeled exploded diagram of the Hydro-Gear HGM-18E hydraulic motor">
+<style>.st{fill:var(--steel,#d6dbe1);stroke:var(--ink,#1b1f23);stroke-width:1.6}.ca{fill:var(--cast,#3b3f45);stroke:var(--ink,#1b1f23);stroke-width:1.6}.rb{fill:var(--rubber,#5a3a2a);stroke:var(--ink,#1b1f23);stroke-width:1.4}.oil{fill:var(--oil,#e9eef3);stroke:none}.ln{stroke:var(--ink,#1b1f23);stroke-width:1.2;fill:none}.cl{stroke:var(--muted,#6b7480);stroke-width:1;stroke-dasharray:18 4 3 4;fill:none}.hid{stroke:var(--muted,#6b7480);stroke-width:1.1;stroke-dasharray:5 4;fill:none}.ld{stroke:var(--accent,#c8102e);stroke-width:1.3;fill:none}.bl{fill:var(--bg,#fff);stroke:var(--accent,#c8102e);stroke-width:2}.bn{fill:var(--accent,#c8102e);font:700 15px "IBM Plex Sans",Inter,sans-serif;text-anchor:middle;dominant-baseline:central}.lb{fill:var(--ink,#1b1f23);font:500 16px "IBM Plex Sans",Inter,sans-serif;text-anchor:middle}.ti{fill:var(--ink,#1b1f23);font:600 26px "IBM Plex Sans",Inter,sans-serif}.sub{fill:var(--muted,#6b7480);font:400 15px "IBM Plex Sans",Inter,sans-serif}.fh{fill:var(--ink,#1b1f23);font:600 17px "IBM Plex Sans",Inter,sans-serif;text-anchor:middle}.dot{fill:var(--accent,#c8102e)}</style>
+<text class="ti" x="60" y="58">Hydro-Gear HGM-18E-8802 geroler motor: exploded view</text>
+<text class="sub" x="60" y="84">Schematic, not to scale. Proportions estimated from teardown footage. Shaft end on the left.</text>
+<line class="cl" x1="60" y1="370" x2="1360" y2="370"/>
+<rect class="st" x="80.0" y="349.2" width="250.0" height="41.6"/>
+<line class="ln" x1="92" y1="349.2" x2="92" y2="390.8"/>
+<line class="ln" x1="100" y1="349.2" x2="100" y2="390.8"/>
+<line class="ln" x1="108" y1="349.2" x2="108" y2="390.8"/>
+<line class="ln" x1="116" y1="349.2" x2="116" y2="390.8"/>
+<line class="ln" x1="124" y1="349.2" x2="124" y2="390.8"/>
+<line class="ln" x1="132" y1="349.2" x2="132" y2="390.8"/>
+<line class="ln" x1="140" y1="349.2" x2="140" y2="390.8"/>
+<line class="ln" x1="148" y1="349.2" x2="148" y2="390.8"/>
+<line class="ln" x1="156" y1="349.2" x2="156" y2="390.8"/>
+<line class="ln" x1="80" y1="355.6" x2="80" y2="384.4"/>
+<rect class="rb" x="352.0" y="338.0" width="8.0" height="64.0"/>
+<rect class="st" x="385.0" y="331.6" width="16.0" height="76.8"/>
+<line class="ln" x1="385" y1="341.2" x2="401" y2="341.2"/>
+<line class="ln" x1="385" y1="398.8" x2="401" y2="398.8"/>
+<rect class="st" x="413.0" y="331.6" width="16.0" height="76.8"/>
+<line class="ln" x1="413" y1="341.2" x2="429" y2="341.2"/>
+<line class="ln" x1="413" y1="398.8" x2="429" y2="398.8"/>
+<rect class="ca" x="470.0" y="266.0" width="20.0" height="208.0"/>
+<rect class="ca" x="490.0" y="293.2" width="120.0" height="153.6"/>
+<rect class="ca" x="512" y="263.2" width="76" height="32"/>
+<line class="hid" x1="521" y1="263.2" x2="521" y2="307.2"/>
+<line class="hid" x1="535" y1="263.2" x2="535" y2="307.2"/>
+<line class="hid" x1="565" y1="263.2" x2="565" y2="307.2"/>
+<line class="hid" x1="579" y1="263.2" x2="579" y2="307.2"/>
+<line class="hid" x1="470" y1="286.8" x2="490" y2="286.8"/>
+<line class="hid" x1="470" y1="453.2" x2="490" y2="453.2"/>
+<line class="hid" x1="490" y1="331.6" x2="610" y2="331.6"/>
+<line class="hid" x1="490" y1="408.4" x2="610" y2="408.4"/>
+<rect class="st" x="648.0" y="315.6" width="7.0" height="108.8"/>
+<rect class="st" x="696.0" y="306.0" width="16.0" height="128.0"/>
+<line class="ln" x1="696" y1="318.8" x2="712" y2="318.8"/>
+<line class="ln" x1="696" y1="421.2" x2="712" y2="421.2"/>
+<rect class="st" x="758.0" y="290.0" width="19.0" height="160.0"/>
+<line class="hid" x1="758" y1="311.2" x2="777" y2="311.2"/>
+<line class="hid" x1="758" y1="323.2" x2="777" y2="323.2"/>
+<line class="hid" x1="758" y1="416.8" x2="777" y2="416.8"/>
+<line class="hid" x1="758" y1="428.8" x2="777" y2="428.8"/>
+<rect class="st" x="822.0" y="352.4" width="22.0" height="35.2"/>
+<rect class="st" x="844.0" y="358.8" width="84.0" height="22.4"/>
+<rect class="st" x="928.0" y="352.4" width="22.0" height="35.2"/>
+<line class="ln" x1="827.5" y1="352.4" x2="827.5" y2="387.6"/>
+<line class="ln" x1="833.0" y1="352.4" x2="833.0" y2="387.6"/>
+<line class="ln" x1="838.5" y1="352.4" x2="838.5" y2="387.6"/>
+<line class="ln" x1="933.5" y1="352.4" x2="933.5" y2="387.6"/>
+<line class="ln" x1="939.0" y1="352.4" x2="939.0" y2="387.6"/>
+<line class="ln" x1="944.5" y1="352.4" x2="944.5" y2="387.6"/>
+<rect class="ca" x="1000.0" y="286.8" width="42.0" height="166.4"/>
+<rect class="st" x="1004.0" y="316.4" width="34.0" height="107.2"/>
+<rect class="st" x="1000" y="294.8" width="42" height="22.4"/>
+<rect class="st" x="1000" y="422.8" width="42" height="22.4"/>
+<rect class="ca" x="1098.0" y="286.8" width="22.0" height="166.4"/>
+<rect x="1120" y="328.4" width="4" height="83.2" fill="#efe6cf" stroke="#1b1f23" stroke-width="1"/>
+<rect class="ca" x="1180.0" y="358.8" width="10.0" height="22.4"/>
+<rect class="st" x="1190.0" y="364.4" width="130.0" height="11.2"/>
+<line class="ln" x1="1260" y1="364.4" x2="1263" y2="375.6"/>
+<line class="ln" x1="1266" y1="364.4" x2="1269" y2="375.6"/>
+<line class="ln" x1="1272" y1="364.4" x2="1275" y2="375.6"/>
+<line class="ln" x1="1278" y1="364.4" x2="1281" y2="375.6"/>
+<line class="ln" x1="1284" y1="364.4" x2="1287" y2="375.6"/>
+<line class="ln" x1="1290" y1="364.4" x2="1293" y2="375.6"/>
+<line class="ln" x1="1296" y1="364.4" x2="1299" y2="375.6"/>
+<line class="ln" x1="1302" y1="364.4" x2="1305" y2="375.6"/>
+<line class="ln" x1="1308" y1="364.4" x2="1311" y2="375.6"/>
+<line class="ln" x1="1314" y1="364.4" x2="1317" y2="375.6"/>
+<path class="ld" d="M200 166 L200 349.2"/>
+<circle class="dot" cx="200" cy="349.2" r="3"/>
+<circle class="bl" cx="200" cy="150" r="16"/>
+<text class="bn" x="200" y="150">1</text>
+<text class="lb" x="200" y="126">Output shaft</text>
+<path class="ld" d="M356 584 L356 402.0"/>
+<circle class="dot" cx="356" cy="402.0" r="3"/>
+<circle class="bl" cx="356" cy="600" r="16"/>
+<text class="bn" x="356" y="600">2</text>
+<text class="lb" x="356" y="634">Shaft seal</text>
+<path class="ld" d="M400 221 L400 331.6"/>
+<circle class="dot" cx="400" cy="331.6" r="3"/>
+<circle class="bl" cx="400" cy="205" r="16"/>
+<text class="bn" x="400" y="205">3</text>
+<text class="lb" x="400" y="181">Bearings</text>
+<path class="ld" d="M550 639 L550 446.8"/>
+<circle class="dot" cx="550" cy="446.8" r="3"/>
+<circle class="bl" cx="550" cy="655" r="16"/>
+<text class="bn" x="550" y="655">4</text>
+<text class="lb" x="550" y="689">Housing</text>
+<path class="ld" d="M550 166 L550 263.2"/>
+<circle class="dot" cx="550" cy="263.2" r="3"/>
+<circle class="bl" cx="550" cy="150" r="16"/>
+<text class="bn" x="550" y="150">5</text>
+<text class="lb" x="550" y="126">Ports A / B</text>
+<path class="ld" d="M651 584 L651 424.4"/>
+<circle class="dot" cx="651" cy="424.4" r="3"/>
+<circle class="bl" cx="651" cy="600" r="16"/>
+<text class="bn" x="651" y="600">6</text>
+<text class="lb" x="651" y="634">Balance ring</text>
+<path class="ld" d="M704 221 L704 306.0"/>
+<circle class="dot" cx="704" cy="306.0" r="3"/>
+<circle class="bl" cx="704" cy="205" r="16"/>
+<text class="bn" x="704" y="205">7</text>
+<text class="lb" x="704" y="181">Disc valve</text>
+<path class="ld" d="M767 639 L767 450.0"/>
+<circle class="dot" cx="767" cy="450.0" r="3"/>
+<circle class="bl" cx="767" cy="655" r="16"/>
+<text class="bn" x="767" y="655">8</text>
+<text class="lb" x="767" y="689">Valve plate</text>
+<path class="ld" d="M886 166 L886 358.8"/>
+<circle class="dot" cx="886" cy="358.8" r="3"/>
+<circle class="bl" cx="886" cy="150" r="16"/>
+<text class="bn" x="886" y="150">9</text>
+<text class="lb" x="886" y="126">Drive link</text>
+<path class="ld" d="M1021 584 L1021 453.2"/>
+<circle class="dot" cx="1021" cy="453.2" r="3"/>
+<rect class="bl" x="991" y="584" width="60" height="32" rx="16"/>
+<text class="bn" x="1021" y="600">10–12</text>
+<text class="lb" x="1021" y="634">Geroler set (see below)</text>
+<path class="ld" d="M1109 221 L1109 286.8"/>
+<circle class="dot" cx="1109" cy="286.8" r="3"/>
+<circle class="bl" cx="1109" cy="205" r="16"/>
+<text class="bn" x="1109" y="205">13</text>
+<text class="lb" x="1109" y="181">End cap</text>
+<path class="ld" d="M1250 639 L1250 375.6"/>
+<circle class="dot" cx="1250" cy="375.6" r="3"/>
+<circle class="bl" cx="1250" cy="655" r="16"/>
+<text class="bn" x="1250" y="655">14</text>
+<text class="lb" x="1250" y="689">Bolts (×7)</text>
+<line x1="60" y1="705" x2="1540" y2="705" stroke="var(--rule,#d3d8de)" stroke-width="1"/>
+<text class="sub" x="60" y="735">Face views, looking down the shaft axis</text>
+<path class="ca" fill-rule="evenodd" d="M431.40 870.00 L431.37 872.65 L431.26 875.31 L431.09 877.96 L430.84 880.60 L430.53 883.24 L430.15 885.86 L429.70 888.48 L429.18 891.08 L428.60 893.67 L427.94 896.24 L427.22 898.80 L426.44 901.33 L425.58 903.85 L424.67 906.34 L423.68 908.80 L422.63 911.24 L421.52 913.65 L420.35 916.03 L419.11 918.38 L417.81 920.70 L416.46 922.98 L415.04 925.23 L413.57 927.43 L412.03 929.60 L410.45 931.73 L408.80 933.81 L407.11 935.85 L405.35 937.85 L403.55 939.80 L401.70 941.70 L399.80 943.55 L397.85 945.35 L395.85 947.11 L393.81 948.80 L391.73 950.45 L389.60 952.03 L387.43 953.57 L385.23 955.04 L382.98 956.46 L380.70 957.81 L378.38 959.11 L376.03 960.35 L373.65 961.52 L371.24 962.63 L368.80 963.68 L366.34 964.67 L363.85 965.58 L361.33 966.44 L358.80 967.22 L356.24 967.94 L353.67 968.60 L351.08 969.18 L348.48 969.70 L345.86 970.15 L343.24 970.53 L340.60 970.84 L337.96 971.09 L335.31 971.26 L332.65 971.37 L330.00 971.40 L327.35 971.37 L324.69 971.26 L322.04 971.09 L319.40 970.84 L316.76 970.53 L314.14 970.15 L311.52 969.70 L308.92 969.18 L306.33 968.60 L303.76 967.94 L301.20 967.22 L298.67 966.44 L296.15 965.58 L293.66 964.67 L291.20 963.68 L288.76 962.63 L286.35 961.52 L283.97 960.35 L281.62 959.11 L279.30 957.81 L277.02 956.46 L274.77 955.04 L272.57 953.57 L270.40 952.03 L268.27 950.45 L266.19 948.80 L264.15 947.11 L262.15 945.35 L260.20 943.55 L258.30 941.70 L256.45 939.80 L254.65 937.85 L252.89 935.85 L251.20 933.81 L249.55 931.73 L247.97 929.60 L246.43 927.43 L244.96 925.23 L243.54 922.98 L242.19 920.70 L240.89 918.38 L239.65 916.03 L238.48 913.65 L237.37 911.24 L236.32 908.80 L235.33 906.34 L234.42 903.85 L233.56 901.33 L232.78 898.80 L232.06 896.24 L231.40 893.67 L230.82 891.08 L230.30 888.48 L229.85 885.86 L229.47 883.24 L229.16 880.60 L228.91 877.96 L228.74 875.31 L228.63 872.65 L228.60 870.00 L228.63 867.35 L228.74 864.69 L228.91 862.04 L229.16 859.40 L229.47 856.76 L229.85 854.14 L230.30 851.52 L230.82 848.92 L231.40 846.33 L232.06 843.76 L232.78 841.20 L233.56 838.67 L234.42 836.15 L235.33 833.66 L236.32 831.20 L237.37 828.76 L238.48 826.35 L239.65 823.97 L240.89 821.62 L242.19 819.30 L243.54 817.02 L244.96 814.77 L246.43 812.57 L247.97 810.40 L249.55 808.27 L251.20 806.19 L252.89 804.15 L254.65 802.15 L256.45 800.20 L258.30 798.30 L260.20 796.45 L262.15 794.65 L264.15 792.89 L266.19 791.20 L268.27 789.55 L270.40 787.97 L272.57 786.43 L274.77 784.96 L277.02 783.54 L279.30 782.19 L281.62 780.89 L283.97 779.65 L286.35 778.48 L288.76 777.37 L291.20 776.32 L293.66 775.33 L296.15 774.42 L298.67 773.56 L301.20 772.78 L303.76 772.06 L306.33 771.40 L308.92 770.82 L311.52 770.30 L314.14 769.85 L316.76 769.47 L319.40 769.16 L322.04 768.91 L324.69 768.74 L327.35 768.63 L330.00 768.60 L332.65 768.63 L335.31 768.74 L337.96 768.91 L340.60 769.16 L343.24 769.47 L345.86 769.85 L348.48 770.30 L351.08 770.82 L353.67 771.40 L356.24 772.06 L358.80 772.78 L361.33 773.56 L363.85 774.42 L366.34 775.33 L368.80 776.32 L371.24 777.37 L373.65 778.48 L376.03 779.65 L378.38 780.89 L380.70 782.19 L382.98 783.54 L385.23 784.96 L387.43 786.43 L389.60 787.97 L391.73 789.55 L393.81 791.20 L395.85 792.89 L397.85 794.65 L399.80 796.45 L401.70 798.30 L403.55 800.20 L405.35 802.15 L407.11 804.15 L408.80 806.19 L410.45 808.27 L412.03 810.40 L413.57 812.57 L415.04 814.77 L416.46 817.02 L417.81 819.30 L419.11 821.62 L420.35 823.97 L421.52 826.35 L422.63 828.76 L423.68 831.20 L424.67 833.66 L425.58 836.15 L426.44 838.67 L427.22 841.20 L427.94 843.76 L428.60 846.33 L429.18 848.92 L429.70 851.52 L430.15 854.14 L430.53 856.76 L430.84 859.40 L431.09 862.04 L431.26 864.69 L431.37 867.35 Z M405.95 869.34 L405.94 868.67 L405.93 868.01 L405.91 867.35 L405.88 866.69 L405.85 866.02 L405.81 865.36 L405.77 864.70 L405.72 864.04 L405.66 863.38 L405.60 862.72 L405.54 862.06 L405.46 861.40 L405.39 860.74 L405.30 860.09 L405.21 859.43 L405.12 858.77 L405.02 858.12 L404.91 857.46 L404.80 856.81 L404.68 856.16 L404.56 855.51 L404.43 854.86 L404.29 854.21 L404.15 853.56 L404.01 852.91 L403.85 852.27 L403.70 851.63 L403.53 850.98 L403.36 850.34 L403.19 849.70 L403.01 849.06 L402.82 848.43 L402.63 847.79 L402.44 847.16 L402.24 846.53 L402.03 845.90 L401.81 845.27 L401.60 844.65 L401.37 844.02 L401.14 843.40 L400.91 842.78 L400.67 842.16 L400.42 841.55 L400.17 840.93 L399.91 840.32 L399.65 839.71 L399.39 839.11 L399.11 838.50 L398.84 837.90 L398.55 837.30 L398.27 836.70 L397.97 836.11 L397.67 835.52 L397.37 834.93 L397.06 834.34 L397.94 833.11 L400.99 830.65 L402.19 829.15 L402.99 827.86 L403.56 826.67 L403.98 825.55 L404.27 824.49 L404.47 823.47 L404.59 822.48 L404.63 821.53 L404.61 820.62 L404.53 819.73 L404.40 818.87 L404.22 818.03 L403.99 817.22 L403.71 816.44 L403.40 815.69 L403.04 814.96 L402.64 814.26 L402.20 813.59 L401.73 812.95 L401.21 812.33 L400.67 811.75 L400.08 811.19 L399.46 810.67 L398.81 810.18 L398.12 809.73 L397.39 809.32 L396.63 808.94 L395.83 808.61 L395.00 808.32 L394.12 808.08 L393.20 807.90 L392.23 807.77 L391.20 807.72 L390.12 807.75 L388.96 807.87 L387.71 808.12 L386.32 808.54 L384.70 809.25 L382.46 810.71 L379.83 812.68 L379.33 812.25 L378.82 811.82 L378.31 811.39 L377.80 810.97 L377.28 810.56 L376.76 810.15 L376.24 809.74 L375.71 809.34 L375.18 808.95 L374.64 808.55 L374.11 808.17 L373.56 807.78 L373.02 807.41 L372.47 807.03 L371.92 806.66 L371.37 806.30 L370.81 805.94 L370.25 805.59 L369.69 805.24 L369.12 804.90 L368.55 804.56 L367.98 804.22 L367.40 803.89 L366.82 803.57 L366.24 803.25 L365.66 802.94 L365.07 802.63 L364.48 802.33 L363.89 802.03 L363.30 801.73 L362.70 801.45 L362.10 801.16 L361.50 800.89 L360.89 800.61 L360.29 800.35 L359.68 800.09 L359.07 799.83 L358.45 799.58 L357.84 799.33 L357.22 799.09 L356.60 798.86 L355.98 798.63 L355.35 798.40 L354.73 798.19 L354.10 797.97 L353.47 797.76 L352.84 797.56 L352.21 797.37 L351.57 797.18 L350.94 796.99 L350.30 796.81 L349.66 796.64 L349.02 796.47 L348.37 796.30 L347.73 796.15 L347.09 795.99 L346.44 795.85 L345.79 795.71 L345.14 795.57 L344.49 795.44 L343.84 795.32 L343.63 792.68 L343.45 789.65 L343.01 787.87 L342.48 786.48 L341.90 785.32 L341.28 784.31 L340.63 783.44 L339.95 782.66 L339.25 781.96 L338.54 781.35 L337.80 780.80 L337.06 780.32 L336.30 779.89 L335.53 779.52 L334.76 779.21 L333.98 778.94 L333.19 778.73 L332.39 778.56 L331.60 778.44 L330.80 778.37 L330.00 778.35 L329.20 778.37 L328.40 778.44 L327.61 778.56 L326.81 778.73 L326.02 778.94 L325.24 779.21 L324.47 779.52 L323.70 779.89 L322.94 780.32 L322.20 780.80 L321.46 781.35 L320.75 781.96 L320.05 782.66 L319.37 783.44 L318.72 784.31 L318.10 785.32 L317.52 786.48 L316.99 787.87 L316.55 789.65 L316.37 792.68 L316.16 795.32 L315.51 795.44 L314.86 795.57 L314.21 795.71 L313.56 795.85 L312.91 795.99 L312.27 796.15 L311.63 796.30 L310.98 796.47 L310.34 796.64 L309.70 796.81 L309.06 796.99 L308.43 797.18 L307.79 797.37 L307.16 797.56 L306.53 797.76 L305.90 797.97 L305.27 798.19 L304.65 798.40 L304.02 798.63 L303.40 798.86 L302.78 799.09 L302.16 799.33 L301.55 799.58 L300.93 799.83 L300.32 800.09 L299.71 800.35 L299.11 800.61 L298.50 800.89 L297.90 801.16 L297.30 801.45 L296.70 801.73 L296.11 802.03 L295.52 802.33 L294.93 802.63 L294.34 802.94 L293.76 803.25 L293.18 803.57 L292.60 803.89 L292.02 804.22 L291.45 804.56 L290.88 804.90 L290.31 805.24 L289.75 805.59 L289.19 805.94 L288.63 806.30 L288.08 806.66 L287.53 807.03 L286.98 807.41 L286.44 807.78 L285.89 808.17 L285.36 808.55 L284.82 808.95 L284.29 809.34 L283.76 809.74 L283.24 810.15 L282.72 810.56 L282.20 810.97 L281.69 811.39 L281.18 811.82 L280.67 812.25 L280.17 812.68 L277.54 810.71 L275.30 809.25 L273.68 808.54 L272.29 808.12 L271.04 807.87 L269.88 807.75 L268.80 807.72 L267.77 807.77 L266.80 807.90 L265.88 808.08 L265.00 808.32 L264.17 808.61 L263.37 808.94 L262.61 809.32 L261.88 809.73 L261.19 810.18 L260.54 810.67 L259.92 811.19 L259.33 811.75 L258.79 812.33 L258.27 812.95 L257.80 813.59 L257.36 814.26 L256.96 814.96 L256.60 815.69 L256.29 816.44 L256.01 817.22 L255.78 818.03 L255.60 818.87 L255.47 819.73 L255.39 820.62 L255.37 821.53 L255.41 822.48 L255.53 823.47 L255.73 824.49 L256.02 825.55 L256.44 826.67 L257.01 827.86 L257.81 829.15 L259.01 830.65 L262.06 833.11 L262.94 834.34 L262.63 834.93 L262.33 835.52 L262.03 836.11 L261.73 836.70 L261.45 837.30 L261.16 837.90 L260.89 838.50 L260.61 839.11 L260.35 839.71 L260.09 840.32 L259.83 840.93 L259.58 841.55 L259.33 842.16 L259.09 842.78 L258.86 843.40 L258.63 844.02 L258.40 844.65 L258.19 845.27 L257.97 845.90 L257.76 846.53 L257.56 847.16 L257.37 847.79 L257.18 848.43 L256.99 849.06 L256.81 849.70 L256.64 850.34 L256.47 850.98 L256.30 851.63 L256.15 852.27 L255.99 852.91 L255.85 853.56 L255.71 854.21 L255.57 854.86 L255.44 855.51 L255.32 856.16 L255.20 856.81 L255.09 857.46 L254.98 858.12 L254.88 858.77 L254.79 859.43 L254.70 860.09 L254.61 860.74 L254.54 861.40 L254.46 862.06 L254.40 862.72 L254.34 863.38 L254.28 864.04 L254.23 864.70 L254.19 865.36 L254.15 866.02 L254.12 866.69 L254.09 867.35 L254.07 868.01 L254.06 868.67 L254.05 869.34 L254.05 870.00 L254.05 870.66 L254.06 871.33 L254.07 871.99 L254.09 872.65 L254.12 873.31 L250.43 874.17 L248.14 875.01 L246.65 875.83 L245.49 876.65 L244.54 877.48 L243.74 878.31 L243.06 879.14 L242.48 879.97 L241.98 880.81 L241.56 881.64 L241.21 882.48 L240.92 883.31 L240.69 884.15 L240.52 884.97 L240.39 885.80 L240.33 886.62 L240.31 887.43 L240.33 888.24 L240.41 889.04 L240.53 889.83 L240.70 890.62 L240.91 891.39 L241.17 892.15 L241.48 892.89 L241.83 893.63 L242.23 894.34 L242.67 895.04 L243.17 895.72 L243.71 896.38 L244.31 897.02 L244.97 897.63 L245.68 898.21 L246.46 898.76 L247.31 899.28 L248.25 899.76 L249.28 900.18 L250.43 900.54 L251.74 900.83 L253.30 900.99 L255.30 900.94 L260.09 899.68 L260.35 900.29 L260.61 900.89 L260.89 901.50 L261.16 902.10 L261.45 902.70 L261.73 903.30 L262.03 903.89 L262.33 904.48 L262.63 905.07 L262.94 905.66 L263.25 906.24 L263.57 906.82 L263.89 907.40 L264.22 907.98 L264.56 908.55 L264.90 909.12 L265.24 909.69 L265.59 910.25 L265.94 910.81 L266.30 911.37 L266.66 911.92 L267.03 912.47 L267.41 913.02 L267.78 913.56 L268.17 914.11 L268.55 914.64 L268.95 915.18 L269.34 915.71 L269.74 916.24 L270.15 916.76 L270.56 917.28 L270.97 917.80 L271.39 918.31 L271.82 918.82 L272.25 919.33 L272.68 919.83 L273.11 920.33 L273.56 920.82 L274.00 921.31 L274.45 921.80 L274.91 922.28 L275.36 922.76 L275.83 923.24 L276.29 923.71 L276.76 924.17 L277.24 924.64 L277.72 925.09 L278.20 925.55 L278.69 926.00 L279.18 926.44 L279.67 926.89 L280.17 927.32 L280.67 927.75 L281.18 928.18 L281.69 928.61 L282.20 929.03 L282.72 929.44 L283.24 929.85 L283.76 930.26 L284.29 930.66 L284.82 931.05 L285.36 931.45 L283.48 935.22 L282.82 937.38 L282.57 939.02 L282.51 940.41 L282.58 941.65 L282.74 942.78 L282.97 943.82 L283.27 944.78 L283.62 945.68 L284.02 946.52 L284.46 947.31 L284.94 948.05 L285.45 948.74 L285.99 949.39 L286.57 949.99 L287.17 950.55 L287.80 951.07 L288.45 951.54 L289.13 951.98 L289.83 952.37 L290.55 952.72 L291.28 953.03 L292.04 953.29 L292.82 953.51 L293.61 953.69 L294.42 953.81 L295.25 953.90 L296.09 953.93 L296.95 953.90 L297.82 953.82 L298.71 953.68 L299.62 953.48 L300.54 953.20 L301.47 952.85 L302.43 952.40 L303.41 951.84 L304.42 951.14 L305.46 950.26 L306.57 949.10 L307.81 947.38 L309.70 943.19 L310.34 943.36 L310.98 943.53 L311.63 943.70 L312.27 943.85 L312.91 944.01 L313.56 944.15 L314.21 944.29 L314.86 944.43 L315.51 944.56 L316.16 944.68 L316.81 944.80 L317.46 944.91 L318.12 945.02 L318.77 945.12 L319.43 945.21 L320.09 945.30 L320.74 945.39 L321.40 945.46 L322.06 945.54 L322.72 945.60 L323.38 945.66 L324.04 945.72 L324.70 945.77 L325.36 945.81 L326.02 945.85 L326.69 945.88 L327.35 945.91 L328.01 945.93 L328.67 945.94 L329.34 945.95 L330.00 945.95 L330.66 945.95 L331.33 945.94 L331.99 945.93 L332.65 945.91 L333.31 945.88 L333.98 945.85 L334.64 945.81 L335.30 945.77 L335.96 945.72 L336.62 945.66 L337.28 945.60 L337.94 945.54 L338.60 945.46 L339.26 945.39 L339.91 945.30 L340.57 945.21 L341.23 945.12 L341.88 945.02 L342.54 944.91 L343.19 944.80 L343.84 944.68 L344.49 944.56 L345.14 944.43 L345.79 944.29 L346.44 944.15 L347.09 944.01 L347.73 943.85 L348.37 943.70 L349.02 943.53 L349.66 943.36 L350.30 943.19 L352.19 947.38 L353.43 949.10 L354.54 950.26 L355.58 951.14 L356.59 951.84 L357.57 952.40 L358.53 952.85 L359.46 953.20 L360.38 953.48 L361.29 953.68 L362.18 953.82 L363.05 953.90 L363.91 953.93 L364.75 953.90 L365.58 953.81 L366.39 953.69 L367.18 953.51 L367.96 953.29 L368.72 953.03 L369.45 952.72 L370.17 952.37 L370.87 951.98 L371.55 951.54 L372.20 951.07 L372.83 950.55 L373.43 949.99 L374.01 949.39 L374.55 948.74 L375.06 948.05 L375.54 947.31 L375.98 946.52 L376.38 945.68 L376.73 944.78 L377.03 943.82 L377.26 942.78 L377.42 941.65 L377.49 940.41 L377.43 939.02 L377.18 937.38 L376.52 935.22 L374.64 931.45 L375.18 931.05 L375.71 930.66 L376.24 930.26 L376.76 929.85 L377.28 929.44 L377.80 929.03 L378.31 928.61 L378.82 928.18 L379.33 927.75 L379.83 927.32 L380.33 926.89 L380.82 926.44 L381.31 926.00 L381.80 925.55 L382.28 925.09 L382.76 924.64 L383.24 924.17 L383.71 923.71 L384.17 923.24 L384.64 922.76 L385.09 922.28 L385.55 921.80 L386.00 921.31 L386.44 920.82 L386.89 920.33 L387.32 919.83 L387.75 919.33 L388.18 918.82 L388.61 918.31 L389.03 917.80 L389.44 917.28 L389.85 916.76 L390.26 916.24 L390.66 915.71 L391.05 915.18 L391.45 914.64 L391.83 914.11 L392.22 913.56 L392.59 913.02 L392.97 912.47 L393.34 911.92 L393.70 911.37 L394.06 910.81 L394.41 910.25 L394.76 909.69 L395.10 909.12 L395.44 908.55 L395.78 907.98 L396.11 907.40 L396.43 906.82 L396.75 906.24 L397.06 905.66 L397.37 905.07 L397.67 904.48 L397.97 903.89 L398.27 903.30 L398.55 902.70 L398.84 902.10 L399.11 901.50 L399.39 900.89 L399.65 900.29 L399.91 899.68 L404.70 900.94 L406.70 900.99 L408.26 900.83 L409.57 900.54 L410.72 900.18 L411.75 899.76 L412.69 899.28 L413.54 898.76 L414.32 898.21 L415.03 897.63 L415.69 897.02 L416.29 896.38 L416.83 895.72 L417.33 895.04 L417.77 894.34 L418.17 893.63 L418.52 892.89 L418.83 892.15 L419.09 891.39 L419.30 890.62 L419.47 889.83 L419.59 889.04 L419.67 888.24 L419.69 887.43 L419.67 886.62 L419.61 885.80 L419.48 884.97 L419.31 884.15 L419.08 883.31 L418.79 882.48 L418.44 881.64 L418.02 880.81 L417.52 879.97 L416.94 879.14 L416.26 878.31 L415.46 877.48 L414.51 876.65 L413.35 875.83 L411.86 875.01 L409.57 874.17 L405.88 873.31 L405.91 872.65 L405.93 871.99 L405.94 871.33 L405.95 870.66 L405.95 870.00 Z"/>
+<circle class="oil" cx="330" cy="870" r="76.0"/>
+<circle class="st" cx="330.0" cy="792.0" r="13.7"/>
+<circle class="st" cx="391.0" cy="821.4" r="13.7"/>
+<circle class="st" cx="406.0" cy="887.4" r="13.7"/>
+<circle class="st" cx="363.8" cy="940.3" r="13.7"/>
+<circle class="st" cx="296.2" cy="940.3" r="13.7"/>
+<circle class="st" cx="254.0" cy="887.4" r="13.7"/>
+<circle class="st" cx="269.0" cy="821.4" r="13.7"/>
+<path class="st" fill-rule="evenodd" d="M377.19 864.15 L377.23 864.97 L377.35 865.80 L377.54 866.64 L377.82 867.49 L378.16 868.36 L378.56 869.25 L379.03 870.17 L379.54 871.11 L380.10 872.09 L380.70 873.09 L381.32 874.13 L381.96 875.19 L382.60 876.29 L383.24 877.43 L383.87 878.58 L384.47 879.77 L385.04 880.98 L385.56 882.20 L386.03 883.44 L386.44 884.69 L386.77 885.94 L387.03 887.19 L387.21 888.43 L387.29 889.66 L387.28 890.86 L387.17 892.03 L386.96 893.17 L386.65 894.27 L386.24 895.32 L385.73 896.32 L385.12 897.27 L384.41 898.15 L383.62 898.97 L382.73 899.72 L381.77 900.40 L380.73 901.01 L379.63 901.55 L378.47 902.02 L377.26 902.42 L376.01 902.76 L374.72 903.03 L373.42 903.24 L372.09 903.40 L370.76 903.51 L369.44 903.59 L368.12 903.62 L366.82 903.63 L365.54 903.62 L364.30 903.61 L363.09 903.59 L361.92 903.57 L360.80 903.57 L359.73 903.60 L358.70 903.65 L357.73 903.75 L356.80 903.89 L355.93 904.08 L355.11 904.33 L354.33 904.64 L353.60 905.02 L352.90 905.46 L352.24 905.98 L351.61 906.57 L351.01 907.23 L350.43 907.96 L349.86 908.76 L349.30 909.62 L348.74 910.54 L348.18 911.51 L347.61 912.53 L347.02 913.58 L346.41 914.67 L345.78 915.78 L345.13 916.90 L344.43 918.02 L343.71 919.13 L342.95 920.23 L342.15 921.29 L341.31 922.32 L340.43 923.30 L339.51 924.21 L338.56 925.06 L337.57 925.83 L336.56 926.52 L335.51 927.11 L334.44 927.60 L333.35 927.99 L332.24 928.27 L331.12 928.44 L330.00 928.50 L328.88 928.44 L327.76 928.27 L326.65 927.99 L325.56 927.60 L324.49 927.11 L323.44 926.52 L322.43 925.83 L321.44 925.06 L320.49 924.21 L319.57 923.30 L318.69 922.32 L317.85 921.29 L317.05 920.23 L316.29 919.13 L315.57 918.02 L314.87 916.90 L314.22 915.78 L313.59 914.67 L312.98 913.58 L312.39 912.53 L311.82 911.51 L311.26 910.54 L310.70 909.62 L310.14 908.76 L309.57 907.96 L308.99 907.23 L308.39 906.57 L307.76 905.98 L307.10 905.46 L306.41 905.02 L305.67 904.64 L304.89 904.33 L304.07 904.08 L303.20 903.89 L302.27 903.75 L301.30 903.65 L300.27 903.60 L299.20 903.57 L298.08 903.57 L296.91 903.59 L295.70 903.61 L294.46 903.62 L293.18 903.63 L291.88 903.62 L290.56 903.59 L289.24 903.51 L287.91 903.40 L286.58 903.24 L285.28 903.03 L283.99 902.76 L282.74 902.42 L281.53 902.02 L280.37 901.55 L279.27 901.01 L278.23 900.40 L277.27 899.72 L276.38 898.97 L275.59 898.15 L274.88 897.27 L274.27 896.32 L273.76 895.32 L273.35 894.27 L273.04 893.17 L272.83 892.03 L272.72 890.86 L272.71 889.66 L272.79 888.43 L272.97 887.19 L273.23 885.94 L273.56 884.69 L273.97 883.44 L274.44 882.20 L274.96 880.98 L275.53 879.77 L276.13 878.58 L276.76 877.43 L277.40 876.29 L278.04 875.19 L278.68 874.13 L279.30 873.09 L279.90 872.09 L280.46 871.11 L280.97 870.17 L281.44 869.25 L281.84 868.36 L282.18 867.49 L282.46 866.64 L282.65 865.80 L282.77 864.97 L282.81 864.15 L282.77 863.33 L282.65 862.50 L282.46 861.66 L282.18 860.81 L281.84 859.94 L281.44 859.05 L280.97 858.13 L280.46 857.19 L279.90 856.21 L279.30 855.21 L278.68 854.17 L278.04 853.11 L277.40 852.01 L276.76 850.87 L276.13 849.72 L275.53 848.53 L274.96 847.32 L274.44 846.10 L273.97 844.86 L273.56 843.61 L273.23 842.36 L272.97 841.11 L272.79 839.87 L272.71 838.64 L272.72 837.44 L272.83 836.27 L273.04 835.13 L273.35 834.03 L273.76 832.98 L274.27 831.98 L274.88 831.03 L275.59 830.15 L276.38 829.33 L277.27 828.58 L278.23 827.90 L279.27 827.29 L280.37 826.75 L281.53 826.28 L282.74 825.88 L283.99 825.54 L285.28 825.27 L286.58 825.06 L287.91 824.90 L289.24 824.79 L290.56 824.71 L291.88 824.68 L293.18 824.67 L294.46 824.68 L295.70 824.69 L296.91 824.71 L298.08 824.73 L299.20 824.73 L300.27 824.70 L301.30 824.65 L302.27 824.55 L303.20 824.41 L304.07 824.22 L304.89 823.97 L305.67 823.66 L306.40 823.28 L307.10 822.84 L307.76 822.32 L308.39 821.73 L308.99 821.07 L309.57 820.34 L310.14 819.54 L310.70 818.68 L311.26 817.76 L311.82 816.79 L312.39 815.77 L312.98 814.72 L313.59 813.63 L314.22 812.52 L314.87 811.40 L315.57 810.28 L316.29 809.17 L317.05 808.07 L317.85 807.01 L318.69 805.98 L319.57 805.00 L320.49 804.09 L321.44 803.24 L322.43 802.47 L323.44 801.78 L324.49 801.19 L325.56 800.70 L326.65 800.31 L327.76 800.03 L328.88 799.86 L330.00 799.80 L331.12 799.86 L332.24 800.03 L333.35 800.31 L334.44 800.70 L335.51 801.19 L336.56 801.78 L337.57 802.47 L338.56 803.24 L339.51 804.09 L340.43 805.00 L341.31 805.98 L342.15 807.01 L342.95 808.07 L343.71 809.17 L344.43 810.28 L345.13 811.40 L345.78 812.52 L346.41 813.63 L347.02 814.72 L347.61 815.77 L348.18 816.79 L348.74 817.76 L349.30 818.68 L349.86 819.54 L350.43 820.34 L351.01 821.07 L351.61 821.73 L352.24 822.32 L352.90 822.84 L353.60 823.28 L354.33 823.66 L355.11 823.97 L355.93 824.22 L356.80 824.41 L357.73 824.55 L358.70 824.65 L359.73 824.70 L360.80 824.73 L361.92 824.73 L363.09 824.71 L364.30 824.69 L365.54 824.68 L366.82 824.67 L368.12 824.68 L369.44 824.71 L370.76 824.79 L372.09 824.90 L373.42 825.06 L374.72 825.27 L376.01 825.54 L377.26 825.88 L378.47 826.28 L379.63 826.75 L380.73 827.29 L381.77 827.90 L382.73 828.58 L383.62 829.33 L384.41 830.15 L385.12 831.03 L385.73 831.97 L386.24 832.98 L386.65 834.03 L386.96 835.13 L387.17 836.27 L387.28 837.44 L387.29 838.64 L387.21 839.87 L387.03 841.11 L386.77 842.36 L386.44 843.61 L386.03 844.86 L385.56 846.10 L385.04 847.32 L384.47 848.53 L383.87 849.72 L383.24 850.87 L382.60 852.01 L381.96 853.11 L381.32 854.17 L380.70 855.21 L380.10 856.21 L379.54 857.19 L379.03 858.13 L378.56 859.05 L378.16 859.94 L377.82 860.81 L377.54 861.66 L377.35 862.50 L377.23 863.33 Z M350.45 863.08 L350.36 862.01 L350.22 860.95 L350.03 859.89 L349.78 858.85 L351.88 857.04 L351.48 855.90 L351.02 854.79 L350.50 853.70 L349.93 852.64 L347.17 853.00 L346.56 852.12 L345.91 851.26 L345.22 850.45 L344.48 849.67 L345.40 847.05 L344.48 846.27 L343.52 845.53 L342.53 844.85 L341.50 844.22 L339.30 845.91 L338.33 845.45 L337.34 845.03 L336.33 844.68 L335.30 844.37 L334.78 841.64 L333.60 841.42 L332.41 841.27 L331.20 841.17 L330.00 841.14 L328.93 843.70 L327.86 843.79 L326.80 843.93 L325.74 844.12 L324.70 844.37 L322.89 842.27 L321.75 842.67 L320.64 843.13 L319.55 843.65 L318.50 844.22 L318.85 846.98 L317.97 847.59 L317.11 848.24 L316.30 848.93 L315.52 849.67 L312.90 848.75 L312.12 849.67 L311.38 850.63 L310.70 851.62 L310.07 852.64 L311.76 854.85 L311.30 855.82 L310.88 856.81 L310.53 857.82 L310.22 858.85 L307.49 859.37 L307.27 860.55 L307.12 861.74 L307.02 862.95 L306.99 864.15 L309.55 865.22 L309.64 866.29 L309.78 867.35 L309.97 868.41 L310.22 869.45 L308.12 871.26 L308.52 872.40 L308.98 873.51 L309.50 874.60 L310.07 875.65 L312.83 875.30 L313.44 876.18 L314.09 877.04 L314.78 877.85 L315.52 878.63 L314.60 881.25 L315.52 882.03 L316.48 882.77 L317.47 883.45 L318.50 884.08 L320.70 882.39 L321.67 882.85 L322.66 883.27 L323.67 883.62 L324.70 883.93 L325.22 886.66 L326.40 886.88 L327.59 887.03 L328.80 887.13 L330.00 887.16 L331.07 884.60 L332.14 884.51 L333.20 884.37 L334.26 884.18 L335.30 883.93 L337.11 886.03 L338.25 885.63 L339.36 885.17 L340.45 884.65 L341.50 884.08 L341.15 881.32 L342.03 880.71 L342.89 880.06 L343.70 879.37 L344.48 878.63 L347.10 879.55 L347.88 878.63 L348.62 877.67 L349.30 876.68 L349.93 875.65 L348.24 873.45 L348.70 872.48 L349.12 871.49 L349.47 870.48 L349.78 869.45 L352.51 868.93 L352.73 867.75 L352.88 866.56 L352.98 865.35 L353.01 864.15 Z"/>
+<circle cx="369.8" cy="787.4" r="6.2" fill="var(--bg,#fff)" stroke="var(--ink,#1b1f23)" stroke-width="1.2"/>
+<circle cx="419.4" cy="849.6" r="6.2" fill="var(--bg,#fff)" stroke="var(--ink,#1b1f23)" stroke-width="1.2"/>
+<circle cx="401.7" cy="927.1" r="6.2" fill="var(--bg,#fff)" stroke="var(--ink,#1b1f23)" stroke-width="1.2"/>
+<circle cx="330.0" cy="961.6" r="6.2" fill="var(--bg,#fff)" stroke="var(--ink,#1b1f23)" stroke-width="1.2"/>
+<circle cx="258.3" cy="927.1" r="6.2" fill="var(--bg,#fff)" stroke="var(--ink,#1b1f23)" stroke-width="1.2"/>
+<circle cx="240.6" cy="849.6" r="6.2" fill="var(--bg,#fff)" stroke="var(--ink,#1b1f23)" stroke-width="1.2"/>
+<circle cx="290.2" cy="787.4" r="6.2" fill="var(--bg,#fff)" stroke="var(--ink,#1b1f23)" stroke-width="1.2"/>
+<path class="ld" d="M391.0 821.4 L520.0 795.0"/>
+<circle class="dot" cx="391.0" cy="821.4" r="3"/>
+<circle class="bl" cx="520.0" cy="795.0" r="16"/>
+<text class="bn" x="520.0" y="795.0">12</text>
+<text class="lb" style="text-anchor:start" x="544.0" y="800.0">Rollers (×7)</text>
+<path class="ld" d="M369.0 864.1 L520.0 870.0"/>
+<circle class="dot" cx="369.0" cy="864.1" r="3"/>
+<circle class="bl" cx="520.0" cy="870.0" r="16"/>
+<text class="bn" x="520.0" y="870.0">10</text>
+<text class="lb" style="text-anchor:start" x="544.0" y="875.0">Geroler star (6 lobes)</text>
+<path class="ld" d="M416.0 911.6 L520.0 945.0"/>
+<circle class="dot" cx="416.0" cy="911.6" r="3"/>
+<circle class="bl" cx="520.0" cy="945.0" r="16"/>
+<text class="bn" x="520.0" y="945.0">11</text>
+<text class="lb" style="text-anchor:start" x="544.0" y="950.0">Geroler ring</text>
+<path class="ld" d="M258.3 927.1 L170 965"/>
+<circle class="dot" cx="258.3" cy="927.1" r="3"/>
+<text class="lb" style="text-anchor:end" x="162" y="971">Bolt holes</text>
+<path class="st" fill-rule="evenodd" d="M1077.50 870.00 L1077.47 872.55 L1077.37 875.10 L1077.20 877.65 L1076.97 880.19 L1076.67 882.73 L1076.30 885.25 L1075.87 887.77 L1075.37 890.27 L1074.81 892.76 L1074.18 895.23 L1073.48 897.69 L1072.73 900.13 L1071.91 902.55 L1071.02 904.94 L1070.08 907.31 L1069.07 909.66 L1068.00 911.97 L1066.87 914.26 L1065.68 916.52 L1064.44 918.75 L1063.13 920.94 L1061.77 923.10 L1060.35 925.22 L1058.88 927.31 L1057.35 929.35 L1055.77 931.36 L1054.14 933.32 L1052.46 935.24 L1050.72 937.11 L1048.94 938.94 L1047.11 940.72 L1045.24 942.46 L1043.32 944.14 L1041.36 945.77 L1039.35 947.35 L1037.31 948.88 L1035.22 950.35 L1033.10 951.77 L1030.94 953.13 L1028.75 954.44 L1026.52 955.68 L1024.26 956.87 L1021.97 958.00 L1019.66 959.07 L1017.31 960.08 L1014.94 961.02 L1012.55 961.91 L1010.13 962.73 L1007.69 963.48 L1005.23 964.18 L1002.76 964.81 L1000.27 965.37 L997.77 965.87 L995.25 966.30 L992.73 966.67 L990.19 966.97 L987.65 967.20 L985.10 967.37 L982.55 967.47 L980.00 967.50 L977.45 967.47 L974.90 967.37 L972.35 967.20 L969.81 966.97 L967.27 966.67 L964.75 966.30 L962.23 965.87 L959.73 965.37 L957.24 964.81 L954.77 964.18 L952.31 963.48 L949.87 962.73 L947.45 961.91 L945.06 961.02 L942.69 960.08 L940.34 959.07 L938.03 958.00 L935.74 956.87 L933.48 955.68 L931.25 954.44 L929.06 953.13 L926.90 951.77 L924.78 950.35 L922.69 948.88 L920.65 947.35 L918.64 945.77 L916.68 944.14 L914.76 942.46 L912.89 940.72 L911.06 938.94 L909.28 937.11 L907.54 935.24 L905.86 933.32 L904.23 931.36 L902.65 929.35 L901.12 927.31 L899.65 925.22 L898.23 923.10 L896.87 920.94 L895.56 918.75 L894.32 916.52 L893.13 914.26 L892.00 911.97 L890.93 909.66 L889.92 907.31 L888.98 904.94 L888.09 902.55 L887.27 900.13 L886.52 897.69 L885.82 895.23 L885.19 892.76 L884.63 890.27 L884.13 887.77 L883.70 885.25 L883.33 882.73 L883.03 880.19 L882.80 877.65 L882.63 875.10 L882.53 872.55 L882.50 870.00 L882.53 867.45 L882.63 864.90 L882.80 862.35 L883.03 859.81 L883.33 857.27 L883.70 854.75 L884.13 852.23 L884.63 849.73 L885.19 847.24 L885.82 844.77 L886.52 842.31 L887.27 839.87 L888.09 837.45 L888.98 835.06 L889.92 832.69 L890.93 830.34 L892.00 828.03 L893.13 825.74 L894.32 823.48 L895.56 821.25 L896.87 819.06 L898.23 816.90 L899.65 814.78 L901.12 812.69 L902.65 810.65 L904.23 808.64 L905.86 806.68 L907.54 804.76 L909.28 802.89 L911.06 801.06 L912.89 799.28 L914.76 797.54 L916.68 795.86 L918.64 794.23 L920.65 792.65 L922.69 791.12 L924.78 789.65 L926.90 788.23 L929.06 786.87 L931.25 785.56 L933.48 784.32 L935.74 783.13 L938.03 782.00 L940.34 780.93 L942.69 779.92 L945.06 778.98 L947.45 778.09 L949.87 777.27 L952.31 776.52 L954.77 775.82 L957.24 775.19 L959.73 774.63 L962.23 774.13 L964.75 773.70 L967.27 773.33 L969.81 773.03 L972.35 772.80 L974.90 772.63 L977.45 772.53 L980.00 772.50 L982.55 772.53 L985.10 772.63 L987.65 772.80 L990.19 773.03 L992.73 773.33 L995.25 773.70 L997.77 774.13 L1000.27 774.63 L1002.76 775.19 L1005.23 775.82 L1007.69 776.52 L1010.13 777.27 L1012.55 778.09 L1014.94 778.98 L1017.31 779.92 L1019.66 780.93 L1021.97 782.00 L1024.26 783.13 L1026.52 784.32 L1028.75 785.56 L1030.94 786.87 L1033.10 788.23 L1035.22 789.65 L1037.31 791.12 L1039.35 792.65 L1041.36 794.23 L1043.32 795.86 L1045.24 797.54 L1047.11 799.28 L1048.94 801.06 L1050.72 802.89 L1052.46 804.76 L1054.14 806.68 L1055.77 808.64 L1057.35 810.65 L1058.88 812.69 L1060.35 814.78 L1061.77 816.90 L1063.13 819.06 L1064.44 821.25 L1065.68 823.48 L1066.87 825.74 L1068.00 828.03 L1069.07 830.34 L1070.08 832.69 L1071.02 835.06 L1071.91 837.45 L1072.73 839.87 L1073.48 842.31 L1074.18 844.77 L1074.81 847.24 L1075.37 849.73 L1075.87 852.23 L1076.30 854.75 L1076.67 857.27 L1076.97 859.81 L1077.20 862.35 L1077.37 864.90 L1077.47 867.45 Z M1007.30 870.00 L1007.20 872.38 L1006.89 874.74 L1006.37 877.07 L1005.65 879.34 L1004.74 881.54 L1003.64 883.65 L1002.36 885.66 L1000.91 887.55 L999.30 889.30 L997.55 890.91 L995.66 892.36 L993.65 893.64 L991.54 894.74 L989.34 895.65 L987.07 896.37 L984.74 896.89 L982.38 897.20 L980.00 897.30 L977.62 897.20 L975.26 896.89 L972.93 896.37 L970.66 895.65 L968.46 894.74 L966.35 893.64 L964.34 892.36 L962.45 890.91 L960.70 889.30 L959.09 887.55 L957.64 885.66 L956.36 883.65 L955.26 881.54 L954.35 879.34 L953.63 877.07 L953.11 874.74 L952.80 872.38 L952.70 870.00 L952.80 867.62 L953.11 865.26 L953.63 862.93 L954.35 860.66 L955.26 858.46 L956.36 856.35 L957.64 854.34 L959.09 852.45 L960.70 850.70 L962.45 849.09 L964.34 847.64 L966.35 846.36 L968.46 845.26 L970.66 844.35 L972.93 843.63 L975.26 843.11 L977.62 842.80 L980.00 842.70 L982.38 842.80 L984.74 843.11 L987.07 843.63 L989.34 844.35 L991.54 845.26 L993.65 846.36 L995.66 847.64 L997.55 849.09 L999.30 850.70 L1000.91 852.45 L1002.36 854.34 L1003.64 856.35 L1004.74 858.46 L1005.65 860.66 L1006.37 862.93 L1006.89 865.26 L1007.20 867.62 Z M988.97 805.65 L988.86 807.05 L988.53 808.42 L987.99 809.72 L987.26 810.92 L986.34 811.99 L985.27 812.91 L984.07 813.64 L982.77 814.18 L981.40 814.51 L980.00 814.62 L978.60 814.51 L977.23 814.18 L975.93 813.64 L974.73 812.91 L973.66 811.99 L972.74 810.92 L972.01 809.72 L971.47 808.42 L971.14 807.05 L971.03 805.65 L971.14 804.25 L971.47 802.88 L972.01 801.58 L972.74 800.38 L973.66 799.31 L974.73 798.39 L975.93 797.66 L977.23 797.12 L978.60 796.79 L980.00 796.68 L981.40 796.79 L982.77 797.12 L984.07 797.66 L985.27 798.39 L986.34 799.31 L987.26 800.38 L987.99 801.58 L988.53 802.88 L988.86 804.25 Z M1002.31 802.41 L1003.18 802.71 L1004.06 803.01 L1004.93 803.33 L1005.79 803.66 L1006.65 804.00 L1007.51 804.36 L1008.36 804.72 L1009.20 805.09 L1010.05 805.48 L1010.88 805.87 L1011.71 806.28 L1012.54 806.70 L1013.36 807.13 L1014.17 807.57 L1014.98 808.01 L1015.78 808.47 L1016.58 808.95 L1017.37 809.43 L1018.16 809.92 L1018.93 810.42 L1011.47 821.84 L1010.84 821.44 L1010.20 821.04 L1009.57 820.65 L1008.92 820.27 L1008.27 819.90 L1007.62 819.54 L1006.96 819.18 L1006.30 818.84 L1005.63 818.50 L1004.96 818.17 L1004.28 817.85 L1003.60 817.54 L1002.92 817.24 L1002.23 816.94 L1001.54 816.66 L1000.84 816.38 L1000.15 816.12 L999.44 815.86 L998.74 815.61 L998.03 815.37 Z M1039.28 829.88 L1039.17 831.28 L1038.84 832.65 L1038.30 833.95 L1037.57 835.15 L1036.65 836.22 L1035.58 837.14 L1034.38 837.87 L1033.08 838.41 L1031.71 838.74 L1030.31 838.85 L1028.91 838.74 L1027.54 838.41 L1026.24 837.87 L1025.04 837.14 L1023.97 836.22 L1023.05 835.15 L1022.32 833.95 L1021.78 832.65 L1021.45 831.28 L1021.34 829.88 L1021.45 828.48 L1021.78 827.11 L1022.32 825.81 L1023.05 824.61 L1023.97 823.54 L1025.04 822.62 L1026.24 821.89 L1027.54 821.35 L1028.91 821.02 L1030.31 820.91 L1031.71 821.02 L1033.08 821.35 L1034.38 821.89 L1035.58 822.62 L1036.65 823.54 L1037.57 824.61 L1038.30 825.81 L1038.84 827.11 L1039.17 828.48 Z M1046.75 845.30 L1047.07 846.17 L1047.37 847.04 L1047.66 847.92 L1047.95 848.80 L1048.22 849.69 L1048.47 850.58 L1048.72 851.47 L1048.96 852.36 L1049.18 853.26 L1049.39 854.16 L1049.59 855.07 L1049.78 855.97 L1049.96 856.88 L1050.12 857.79 L1050.27 858.70 L1050.41 859.62 L1050.54 860.53 L1050.66 861.45 L1050.76 862.37 L1050.86 863.29 L1037.27 864.58 L1037.19 863.83 L1037.11 863.09 L1037.01 862.35 L1036.91 861.61 L1036.80 860.87 L1036.67 860.13 L1036.54 859.40 L1036.40 858.66 L1036.24 857.93 L1036.08 857.20 L1035.91 856.47 L1035.73 855.75 L1035.54 855.02 L1035.34 854.30 L1035.13 853.58 L1034.91 852.87 L1034.69 852.16 L1034.45 851.45 L1034.21 850.74 L1033.95 850.04 Z M1051.71 884.32 L1051.60 885.72 L1051.27 887.09 L1050.73 888.39 L1049.99 889.59 L1049.08 890.66 L1048.01 891.58 L1046.81 892.31 L1045.51 892.85 L1044.14 893.18 L1042.74 893.29 L1041.33 893.18 L1039.96 892.85 L1038.66 892.31 L1037.46 891.58 L1036.39 890.66 L1035.48 889.59 L1034.74 888.39 L1034.21 887.09 L1033.88 885.72 L1033.77 884.32 L1033.88 882.92 L1034.21 881.55 L1034.74 880.25 L1035.48 879.05 L1036.39 877.98 L1037.46 877.06 L1038.66 876.33 L1039.96 875.79 L1041.33 875.46 L1042.74 875.35 L1044.14 875.46 L1045.51 875.79 L1046.81 876.33 L1048.01 877.06 L1049.08 877.98 L1049.99 879.05 L1050.73 880.25 L1051.27 881.55 L1051.60 882.92 Z M1040.93 906.79 L1040.45 907.58 L1039.95 908.36 L1039.45 909.14 L1038.94 909.91 L1038.41 910.67 L1037.88 911.42 L1037.33 912.17 L1036.78 912.92 L1036.22 913.65 L1035.65 914.38 L1035.07 915.10 L1034.47 915.81 L1033.87 916.51 L1033.27 917.21 L1032.65 917.90 L1032.02 918.58 L1031.38 919.25 L1030.74 919.91 L1030.09 920.57 L1029.42 921.22 L1019.95 911.39 L1020.48 910.87 L1021.01 910.34 L1021.53 909.80 L1022.04 909.26 L1022.55 908.71 L1023.05 908.16 L1023.54 907.59 L1024.03 907.02 L1024.50 906.45 L1024.97 905.87 L1025.44 905.28 L1025.89 904.68 L1026.34 904.09 L1026.78 903.48 L1027.21 902.87 L1027.63 902.25 L1028.05 901.63 L1028.46 901.00 L1028.85 900.37 L1029.24 899.73 Z M1016.89 927.98 L1016.78 929.38 L1016.45 930.75 L1015.91 932.05 L1015.18 933.25 L1014.26 934.32 L1013.19 935.23 L1011.99 935.97 L1010.69 936.51 L1009.32 936.84 L1007.92 936.95 L1006.52 936.84 L1005.15 936.51 L1003.85 935.97 L1002.65 935.23 L1001.58 934.32 L1000.66 933.25 L999.93 932.05 L999.39 930.75 L999.06 929.38 L998.95 927.98 L999.06 926.57 L999.39 925.21 L999.93 923.91 L1000.66 922.70 L1001.58 921.63 L1002.65 920.72 L1003.85 919.99 L1005.15 919.45 L1006.52 919.12 L1007.92 919.01 L1009.32 919.12 L1010.69 919.45 L1011.99 919.99 L1013.19 920.72 L1014.26 921.63 L1015.18 922.70 L1015.91 923.91 L1016.45 925.21 L1016.78 926.57 Z M989.23 940.57 L988.31 940.69 L987.39 940.79 L986.47 940.88 L985.55 940.96 L984.62 941.02 L983.70 941.08 L982.78 941.12 L981.85 941.15 L980.93 941.17 L980.00 941.17 L979.07 941.17 L978.15 941.15 L977.22 941.12 L976.30 941.08 L975.38 941.02 L974.45 940.96 L973.53 940.88 L972.61 940.79 L971.69 940.69 L970.77 940.57 L972.54 927.04 L973.28 927.13 L974.03 927.21 L974.77 927.29 L975.52 927.35 L976.26 927.40 L977.01 927.45 L977.76 927.48 L978.50 927.51 L979.25 927.52 L980.00 927.52 L980.75 927.52 L981.50 927.51 L982.24 927.48 L982.99 927.45 L983.74 927.40 L984.48 927.35 L985.23 927.29 L985.97 927.21 L986.72 927.13 L987.46 927.04 Z M961.05 927.98 L960.94 929.38 L960.61 930.75 L960.07 932.05 L959.34 933.25 L958.42 934.32 L957.35 935.23 L956.15 935.97 L954.85 936.51 L953.48 936.84 L952.08 936.95 L950.68 936.84 L949.31 936.51 L948.01 935.97 L946.81 935.23 L945.74 934.32 L944.82 933.25 L944.09 932.05 L943.55 930.75 L943.22 929.38 L943.11 927.98 L943.22 926.57 L943.55 925.21 L944.09 923.91 L944.82 922.70 L945.74 921.63 L946.81 920.72 L948.01 919.99 L949.31 919.45 L950.68 919.12 L952.08 919.01 L953.48 919.12 L954.85 919.45 L956.15 919.99 L957.35 920.72 L958.42 921.63 L959.34 922.70 L960.07 923.91 L960.61 925.21 L960.94 926.57 Z M930.58 921.22 L929.91 920.57 L929.26 919.91 L928.62 919.25 L927.98 918.58 L927.35 917.90 L926.73 917.21 L926.13 916.51 L925.53 915.81 L924.93 915.10 L924.35 914.38 L923.78 913.65 L923.22 912.92 L922.67 912.17 L922.12 911.42 L921.59 910.67 L921.06 909.91 L920.55 909.14 L920.05 908.36 L919.55 907.58 L919.07 906.79 L930.76 899.73 L931.15 900.37 L931.54 901.00 L931.95 901.63 L932.37 902.25 L932.79 902.87 L933.22 903.48 L933.66 904.09 L934.11 904.68 L934.56 905.28 L935.03 905.87 L935.50 906.45 L935.97 907.02 L936.46 907.59 L936.95 908.16 L937.45 908.71 L937.96 909.26 L938.47 909.80 L938.99 910.34 L939.52 910.87 L940.05 911.39 Z M926.23 884.32 L926.12 885.72 L925.79 887.09 L925.26 888.39 L924.52 889.59 L923.61 890.66 L922.54 891.58 L921.34 892.31 L920.04 892.85 L918.67 893.18 L917.26 893.29 L915.86 893.18 L914.49 892.85 L913.19 892.31 L911.99 891.58 L910.92 890.66 L910.01 889.59 L909.27 888.39 L908.73 887.09 L908.40 885.72 L908.29 884.32 L908.40 882.92 L908.73 881.55 L909.27 880.25 L910.01 879.05 L910.92 877.98 L911.99 877.06 L913.19 876.33 L914.49 875.79 L915.86 875.46 L917.26 875.35 L918.67 875.46 L920.04 875.79 L921.34 876.33 L922.54 877.06 L923.61 877.98 L924.52 879.05 L925.26 880.25 L925.79 881.55 L926.12 882.92 Z M909.14 863.29 L909.24 862.37 L909.34 861.45 L909.46 860.53 L909.59 859.62 L909.73 858.70 L909.88 857.79 L910.04 856.88 L910.22 855.97 L910.41 855.07 L910.61 854.16 L910.82 853.26 L911.04 852.36 L911.28 851.47 L911.53 850.58 L911.78 849.69 L912.05 848.80 L912.34 847.92 L912.63 847.04 L912.93 846.17 L913.25 845.30 L926.05 850.04 L925.79 850.74 L925.55 851.45 L925.31 852.16 L925.09 852.87 L924.87 853.58 L924.66 854.30 L924.46 855.02 L924.27 855.75 L924.09 856.47 L923.92 857.20 L923.76 857.93 L923.60 858.66 L923.46 859.40 L923.33 860.13 L923.20 860.87 L923.09 861.61 L922.99 862.35 L922.89 863.09 L922.81 863.83 L922.73 864.58 Z M938.66 829.88 L938.55 831.28 L938.22 832.65 L937.68 833.95 L936.95 835.15 L936.03 836.22 L934.96 837.14 L933.76 837.87 L932.46 838.41 L931.09 838.74 L929.69 838.85 L928.29 838.74 L926.92 838.41 L925.62 837.87 L924.42 837.14 L923.35 836.22 L922.43 835.15 L921.70 833.95 L921.16 832.65 L920.83 831.28 L920.72 829.88 L920.83 828.48 L921.16 827.11 L921.70 825.81 L922.43 824.61 L923.35 823.54 L924.42 822.62 L925.62 821.89 L926.92 821.35 L928.29 821.02 L929.69 820.91 L931.09 821.02 L932.46 821.35 L933.76 821.89 L934.96 822.62 L936.03 823.54 L936.95 824.61 L937.68 825.81 L938.22 827.11 L938.55 828.48 Z M941.07 810.42 L941.84 809.92 L942.63 809.43 L943.42 808.95 L944.22 808.47 L945.02 808.01 L945.83 807.57 L946.64 807.13 L947.46 806.70 L948.29 806.28 L949.12 805.87 L949.95 805.48 L950.80 805.09 L951.64 804.72 L952.49 804.36 L953.35 804.00 L954.21 803.66 L955.07 803.33 L955.94 803.01 L956.82 802.71 L957.69 802.41 L961.97 815.37 L961.26 815.61 L960.56 815.86 L959.85 816.12 L959.16 816.38 L958.46 816.66 L957.77 816.94 L957.08 817.24 L956.40 817.54 L955.72 817.85 L955.04 818.17 L954.37 818.50 L953.70 818.84 L953.04 819.18 L952.38 819.54 L951.73 819.90 L951.08 820.27 L950.43 820.65 L949.80 821.04 L949.16 821.44 L948.53 821.84 Z"/>
+<text class="fh" x="980" y="758">8  Valve plate</text>
+<path class="st" fill-rule="evenodd" d="M1428.00 870.00 L1428.00 870.68 L1427.99 871.36 L1427.97 872.04 L1427.95 872.72 L1427.93 873.40 L1427.89 874.08 L1427.85 874.76 L1427.81 875.44 L1427.76 876.12 L1427.70 876.80 L1427.64 877.48 L1427.57 878.15 L1427.50 878.83 L1427.42 879.51 L1427.33 880.18 L1427.24 880.86 L1427.14 881.53 L1427.04 882.20 L1426.93 882.87 L1426.82 883.54 L1411.36 881.37 L1411.25 881.91 L1411.15 882.44 L1411.04 882.97 L1410.92 883.51 L1410.80 884.04 L1410.68 884.57 L1410.55 885.10 L1410.41 885.62 L1410.27 886.15 L1410.13 886.68 L1409.98 887.20 L1409.83 887.72 L1409.67 888.24 L1409.51 888.76 L1409.35 889.28 L1409.18 889.80 L1409.00 890.32 L1423.53 896.04 L1423.30 896.68 L1423.06 897.32 L1422.82 897.95 L1422.57 898.59 L1422.32 899.22 L1422.06 899.85 L1421.80 900.48 L1421.53 901.10 L1421.26 901.73 L1420.98 902.35 L1420.69 902.96 L1420.40 903.58 L1420.11 904.19 L1419.80 904.80 L1419.50 905.41 L1419.19 906.02 L1418.87 906.62 L1418.55 907.22 L1418.22 907.82 L1417.89 908.41 L1417.55 909.00 L1417.21 909.59 L1416.86 910.17 L1416.51 910.75 L1416.15 911.33 L1415.78 911.91 L1415.42 912.48 L1415.04 913.05 L1414.66 913.62 L1414.28 914.18 L1413.89 914.74 L1413.50 915.29 L1413.10 915.85 L1412.70 916.40 L1412.29 916.94 L1411.88 917.48 L1411.46 918.02 L1411.04 918.56 L1410.62 919.09 L1410.19 919.61 L1409.75 920.14 L1397.45 910.53 L1397.09 910.94 L1396.73 911.35 L1396.37 911.75 L1396.01 912.16 L1395.64 912.56 L1395.26 912.95 L1394.89 913.35 L1394.51 913.74 L1394.12 914.12 L1393.74 914.51 L1393.35 914.89 L1392.95 915.26 L1392.56 915.64 L1392.16 916.01 L1391.75 916.37 L1391.35 916.73 L1390.94 917.09 L1400.66 929.31 L1400.14 929.75 L1399.61 930.19 L1399.09 930.62 L1398.56 931.04 L1398.02 931.46 L1397.48 931.88 L1396.94 932.29 L1396.40 932.70 L1395.85 933.10 L1395.29 933.50 L1394.74 933.89 L1394.18 934.28 L1393.62 934.66 L1393.05 935.04 L1392.48 935.42 L1391.91 935.78 L1391.33 936.15 L1390.75 936.51 L1390.17 936.86 L1389.59 937.21 L1389.00 937.55 L1388.41 937.89 L1387.82 938.22 L1387.22 938.55 L1386.62 938.87 L1386.02 939.19 L1385.41 939.50 L1384.80 939.80 L1384.19 940.11 L1383.58 940.40 L1382.96 940.69 L1382.35 940.98 L1381.73 941.26 L1381.10 941.53 L1380.48 941.80 L1379.85 942.06 L1379.22 942.32 L1378.59 942.57 L1377.95 942.82 L1377.32 943.06 L1376.68 943.30 L1370.83 928.82 L1370.32 929.00 L1369.80 929.18 L1369.28 929.35 L1368.76 929.51 L1368.24 929.67 L1367.72 929.83 L1367.20 929.98 L1366.68 930.13 L1366.15 930.27 L1365.62 930.41 L1365.10 930.55 L1364.57 930.68 L1364.04 930.80 L1363.51 930.92 L1362.97 931.04 L1362.44 931.15 L1361.91 931.25 L1364.21 946.69 L1363.54 946.82 L1362.87 946.93 L1362.20 947.04 L1361.53 947.14 L1360.86 947.24 L1360.18 947.33 L1359.51 947.42 L1358.83 947.50 L1358.15 947.57 L1357.48 947.64 L1356.80 947.70 L1356.12 947.76 L1355.44 947.81 L1354.76 947.85 L1354.08 947.89 L1353.40 947.93 L1352.72 947.95 L1352.04 947.97 L1351.36 947.99 L1350.68 948.00 L1350.00 948.00 L1349.32 948.00 L1348.64 947.99 L1347.96 947.97 L1347.28 947.95 L1346.60 947.93 L1345.92 947.89 L1345.24 947.85 L1344.56 947.81 L1343.88 947.76 L1343.20 947.70 L1342.52 947.64 L1341.85 947.57 L1341.17 947.50 L1340.49 947.42 L1339.82 947.33 L1339.14 947.24 L1338.47 947.14 L1337.80 947.04 L1337.13 946.93 L1336.46 946.82 L1338.63 931.36 L1338.09 931.25 L1337.56 931.15 L1337.03 931.04 L1336.49 930.92 L1335.96 930.80 L1335.43 930.68 L1334.90 930.55 L1334.38 930.41 L1333.85 930.27 L1333.32 930.13 L1332.80 929.98 L1332.28 929.83 L1331.76 929.67 L1331.24 929.51 L1330.72 929.35 L1330.20 929.18 L1329.68 929.00 L1323.96 943.53 L1323.32 943.30 L1322.68 943.06 L1322.05 942.82 L1321.41 942.57 L1320.78 942.32 L1320.15 942.06 L1319.52 941.80 L1318.90 941.53 L1318.27 941.26 L1317.65 940.98 L1317.04 940.69 L1316.42 940.40 L1315.81 940.11 L1315.20 939.80 L1314.59 939.50 L1313.98 939.19 L1313.38 938.87 L1312.78 938.55 L1312.18 938.22 L1311.59 937.89 L1311.00 937.55 L1310.41 937.21 L1309.83 936.86 L1309.25 936.51 L1308.67 936.15 L1308.09 935.78 L1307.52 935.42 L1306.95 935.04 L1306.38 934.66 L1305.82 934.28 L1305.26 933.89 L1304.71 933.50 L1304.15 933.10 L1303.60 932.70 L1303.06 932.29 L1302.52 931.88 L1301.98 931.46 L1301.44 931.04 L1300.91 930.62 L1300.39 930.19 L1299.86 929.75 L1309.47 917.45 L1309.06 917.09 L1308.65 916.73 L1308.25 916.37 L1307.84 916.01 L1307.44 915.64 L1307.05 915.26 L1306.65 914.89 L1306.26 914.51 L1305.88 914.12 L1305.49 913.74 L1305.11 913.35 L1304.74 912.95 L1304.36 912.56 L1303.99 912.16 L1303.63 911.75 L1303.27 911.35 L1302.91 910.94 L1290.69 920.66 L1290.25 920.14 L1289.81 919.61 L1289.38 919.09 L1288.96 918.56 L1288.54 918.02 L1288.12 917.48 L1287.71 916.94 L1287.30 916.40 L1286.90 915.85 L1286.50 915.29 L1286.11 914.74 L1285.72 914.18 L1285.34 913.62 L1284.96 913.05 L1284.58 912.48 L1284.22 911.91 L1283.85 911.33 L1283.49 910.75 L1283.14 910.17 L1282.79 909.59 L1282.45 909.00 L1282.11 908.41 L1281.78 907.82 L1281.45 907.22 L1281.13 906.62 L1280.81 906.02 L1280.50 905.41 L1280.20 904.80 L1279.89 904.19 L1279.60 903.58 L1279.31 902.96 L1279.02 902.35 L1278.74 901.73 L1278.47 901.10 L1278.20 900.48 L1277.94 899.85 L1277.68 899.22 L1277.43 898.59 L1277.18 897.95 L1276.94 897.32 L1276.70 896.68 L1291.18 890.83 L1291.00 890.32 L1290.82 889.80 L1290.65 889.28 L1290.49 888.76 L1290.33 888.24 L1290.17 887.72 L1290.02 887.20 L1289.87 886.68 L1289.73 886.15 L1289.59 885.62 L1289.45 885.10 L1289.32 884.57 L1289.20 884.04 L1289.08 883.51 L1288.96 882.97 L1288.85 882.44 L1288.75 881.91 L1273.31 884.21 L1273.18 883.54 L1273.07 882.87 L1272.96 882.20 L1272.86 881.53 L1272.76 880.86 L1272.67 880.18 L1272.58 879.51 L1272.50 878.83 L1272.43 878.15 L1272.36 877.48 L1272.30 876.80 L1272.24 876.12 L1272.19 875.44 L1272.15 874.76 L1272.11 874.08 L1272.07 873.40 L1272.05 872.72 L1272.03 872.04 L1272.01 871.36 L1272.00 870.68 L1272.00 870.00 L1272.00 869.32 L1272.01 868.64 L1272.03 867.96 L1272.05 867.28 L1272.07 866.60 L1272.11 865.92 L1272.15 865.24 L1272.19 864.56 L1272.24 863.88 L1272.30 863.20 L1272.36 862.52 L1272.43 861.85 L1272.50 861.17 L1272.58 860.49 L1272.67 859.82 L1272.76 859.14 L1272.86 858.47 L1272.96 857.80 L1273.07 857.13 L1273.18 856.46 L1273.31 855.79 L1288.75 858.09 L1288.85 857.56 L1288.96 857.03 L1289.08 856.49 L1289.20 855.96 L1289.32 855.43 L1289.45 854.90 L1289.59 854.38 L1289.73 853.85 L1289.87 853.32 L1290.02 852.80 L1290.17 852.28 L1290.33 851.76 L1290.49 851.24 L1290.65 850.72 L1290.82 850.20 L1291.00 849.68 L1291.18 849.17 L1276.70 843.32 L1276.94 842.68 L1277.18 842.05 L1277.43 841.41 L1277.68 840.78 L1277.94 840.15 L1278.20 839.52 L1278.47 838.90 L1278.74 838.27 L1279.02 837.65 L1279.31 837.04 L1279.60 836.42 L1279.89 835.81 L1280.20 835.20 L1280.50 834.59 L1280.81 833.98 L1281.13 833.38 L1281.45 832.78 L1281.78 832.18 L1282.11 831.59 L1282.45 831.00 L1282.79 830.41 L1283.14 829.83 L1283.49 829.25 L1283.85 828.67 L1284.22 828.09 L1284.58 827.52 L1284.96 826.95 L1285.34 826.38 L1285.72 825.82 L1286.11 825.26 L1286.50 824.71 L1286.90 824.15 L1287.30 823.60 L1287.71 823.06 L1288.12 822.52 L1288.54 821.98 L1288.96 821.44 L1289.38 820.91 L1289.81 820.39 L1290.25 819.86 L1302.55 829.47 L1302.91 829.06 L1303.27 828.65 L1303.63 828.25 L1303.99 827.84 L1304.36 827.44 L1304.74 827.05 L1305.11 826.65 L1305.49 826.26 L1305.88 825.88 L1306.26 825.49 L1306.65 825.11 L1307.05 824.74 L1307.44 824.36 L1307.84 823.99 L1308.25 823.63 L1308.65 823.27 L1309.06 822.91 L1309.47 822.55 L1299.86 810.25 L1300.39 809.81 L1300.91 809.38 L1301.44 808.96 L1301.98 808.54 L1302.52 808.12 L1303.06 807.71 L1303.60 807.30 L1304.15 806.90 L1304.71 806.50 L1305.26 806.11 L1305.82 805.72 L1306.38 805.34 L1306.95 804.96 L1307.52 804.58 L1308.09 804.22 L1308.67 803.85 L1309.25 803.49 L1309.83 803.14 L1310.41 802.79 L1311.00 802.45 L1311.59 802.11 L1312.18 801.78 L1312.78 801.45 L1313.38 801.13 L1313.98 800.81 L1314.59 800.50 L1315.20 800.20 L1315.81 799.89 L1316.42 799.60 L1317.04 799.31 L1317.65 799.02 L1318.27 798.74 L1318.90 798.47 L1319.52 798.20 L1320.15 797.94 L1320.78 797.68 L1321.41 797.43 L1322.05 797.18 L1322.68 796.94 L1323.32 796.70 L1323.96 796.47 L1329.68 811.00 L1330.20 810.82 L1330.72 810.65 L1331.24 810.49 L1331.76 810.33 L1332.28 810.17 L1332.80 810.02 L1333.32 809.87 L1333.85 809.73 L1334.38 809.59 L1334.90 809.45 L1335.43 809.32 L1335.96 809.20 L1336.49 809.08 L1337.03 808.96 L1337.56 808.85 L1338.09 808.75 L1335.79 793.31 L1336.46 793.18 L1337.13 793.07 L1337.80 792.96 L1338.47 792.86 L1339.14 792.76 L1339.82 792.67 L1340.49 792.58 L1341.17 792.50 L1341.85 792.43 L1342.52 792.36 L1343.20 792.30 L1343.88 792.24 L1344.56 792.19 L1345.24 792.15 L1345.92 792.11 L1346.60 792.07 L1347.28 792.05 L1347.96 792.03 L1348.64 792.01 L1349.32 792.00 L1350.00 792.00 L1350.68 792.00 L1351.36 792.01 L1352.04 792.03 L1352.72 792.05 L1353.40 792.07 L1354.08 792.11 L1354.76 792.15 L1355.44 792.19 L1356.12 792.24 L1356.80 792.30 L1357.48 792.36 L1358.15 792.43 L1358.83 792.50 L1359.51 792.58 L1360.18 792.67 L1360.86 792.76 L1361.53 792.86 L1362.20 792.96 L1362.87 793.07 L1363.54 793.18 L1361.37 808.64 L1361.91 808.75 L1362.44 808.85 L1362.97 808.96 L1363.51 809.08 L1364.04 809.20 L1364.57 809.32 L1365.10 809.45 L1365.62 809.59 L1366.15 809.73 L1366.68 809.87 L1367.20 810.02 L1367.72 810.17 L1368.24 810.33 L1368.76 810.49 L1369.28 810.65 L1369.80 810.82 L1370.32 811.00 L1376.04 796.47 L1376.68 796.70 L1377.32 796.94 L1377.95 797.18 L1378.59 797.43 L1379.22 797.68 L1379.85 797.94 L1380.48 798.20 L1381.10 798.47 L1381.73 798.74 L1382.35 799.02 L1382.96 799.31 L1383.58 799.60 L1384.19 799.89 L1384.80 800.20 L1385.41 800.50 L1386.02 800.81 L1386.62 801.13 L1387.22 801.45 L1387.82 801.78 L1388.41 802.11 L1389.00 802.45 L1389.59 802.79 L1390.17 803.14 L1390.75 803.49 L1391.33 803.85 L1391.91 804.22 L1392.48 804.58 L1393.05 804.96 L1393.62 805.34 L1394.18 805.72 L1394.74 806.11 L1395.29 806.50 L1395.85 806.90 L1396.40 807.30 L1396.94 807.71 L1397.48 808.12 L1398.02 808.54 L1398.56 808.96 L1399.09 809.38 L1399.61 809.81 L1400.14 810.25 L1390.53 822.55 L1390.94 822.91 L1391.35 823.27 L1391.75 823.63 L1392.16 823.99 L1392.56 824.36 L1392.95 824.74 L1393.35 825.11 L1393.74 825.49 L1394.12 825.88 L1394.51 826.26 L1394.89 826.65 L1395.26 827.05 L1395.64 827.44 L1396.01 827.84 L1396.37 828.25 L1396.73 828.65 L1397.09 829.06 L1409.31 819.34 L1409.75 819.86 L1410.19 820.39 L1410.62 820.91 L1411.04 821.44 L1411.46 821.98 L1411.88 822.52 L1412.29 823.06 L1412.70 823.60 L1413.10 824.15 L1413.50 824.71 L1413.89 825.26 L1414.28 825.82 L1414.66 826.38 L1415.04 826.95 L1415.42 827.52 L1415.78 828.09 L1416.15 828.67 L1416.51 829.25 L1416.86 829.83 L1417.21 830.41 L1417.55 831.00 L1417.89 831.59 L1418.22 832.18 L1418.55 832.78 L1418.87 833.38 L1419.19 833.98 L1419.50 834.59 L1419.80 835.20 L1420.11 835.81 L1420.40 836.42 L1420.69 837.04 L1420.98 837.65 L1421.26 838.27 L1421.53 838.90 L1421.80 839.52 L1422.06 840.15 L1422.32 840.78 L1422.57 841.41 L1422.82 842.05 L1423.06 842.68 L1423.30 843.32 L1423.53 843.96 L1409.00 849.68 L1409.18 850.20 L1409.35 850.72 L1409.51 851.24 L1409.67 851.76 L1409.83 852.28 L1409.98 852.80 L1410.13 853.32 L1410.27 853.85 L1410.41 854.38 L1410.55 854.90 L1410.68 855.43 L1410.80 855.96 L1410.92 856.49 L1411.04 857.03 L1411.15 857.56 L1411.25 858.09 L1426.69 855.79 L1426.82 856.46 L1426.93 857.13 L1427.04 857.80 L1427.14 858.47 L1427.24 859.14 L1427.33 859.82 L1427.42 860.49 L1427.50 861.17 L1427.57 861.85 L1427.64 862.52 L1427.70 863.20 L1427.76 863.88 L1427.81 864.56 L1427.85 865.24 L1427.89 865.92 L1427.93 866.60 L1427.95 867.28 L1427.97 867.96 L1427.99 868.64 L1428.00 869.32 Z M1384.97 866.94 L1384.57 863.90 L1383.90 860.92 L1382.98 858.00 L1381.81 855.17 L1380.40 852.45 L1378.75 849.87 L1376.89 847.44 L1374.82 845.18 L1372.56 843.11 L1370.13 841.25 L1367.55 839.60 L1364.83 838.19 L1362.00 837.02 L1359.08 836.10 L1356.10 835.43 L1353.06 835.03 L1350.00 834.90 L1346.94 835.03 L1343.90 835.43 L1340.92 836.10 L1338.00 837.02 L1335.17 838.19 L1332.45 839.60 L1329.87 841.25 L1327.44 843.11 L1325.18 845.18 L1323.11 847.44 L1321.25 849.87 L1319.60 852.45 L1318.19 855.17 L1317.02 858.00 L1316.10 860.92 L1315.43 863.90 L1315.03 866.94 L1314.90 870.00 L1315.03 873.06 L1315.43 876.10 L1316.10 879.08 L1317.02 882.00 L1318.19 884.83 L1319.60 887.55 L1321.25 890.13 L1323.11 892.56 L1325.18 894.82 L1327.44 896.89 L1329.87 898.75 L1332.45 900.40 L1335.17 901.81 L1338.00 902.98 L1340.92 903.90 L1343.90 904.57 L1346.94 904.97 L1350.00 905.10 L1353.06 904.97 L1356.10 904.57 L1359.08 903.90 L1362.00 902.98 L1364.83 901.81 L1367.55 900.40 L1370.13 898.75 L1372.56 896.89 L1374.82 894.82 L1376.89 892.56 L1378.75 890.13 L1380.40 887.55 L1381.81 884.83 L1382.98 882.00 L1383.90 879.08 L1384.57 876.10 L1384.97 873.06 L1385.10 870.00 Z"/>
+<text class="fh" x="1350" y="758">7  Disc valve</text>
+<text class="fh" x="330" y="755">Geroler set</text>
+</svg></div>
+  <p class="note">Part names are inferred from the teardown footage and typical geroler disc-valve motor construction. Shapes and proportions are approximate, so measure your own parts before using any dimension. Tooth, lobe and roller counts follow what is visible in the footage (6-lobe star, 7 rollers, 7 bolts).</p>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const PARTS=[
+ {n:1,name:'Output shaft',note:'Splined output that drives the wheel hub.'},
+ {n:2,name:'Shaft seal',note:'Lip seal where the shaft leaves the housing.'},
+ {n:3,name:'Bearings',note:'Support the shaft against wheel loads (front and rear).'},
+ {n:4,name:'Housing',note:'Cast body with the mounting flange and bearing bores.'},
+ {n:5,name:'Ports A / B',note:'Threaded oil connections; one supplies, the other returns.'},
+ {n:6,name:'Balance ring',note:'Seal ring that sits behind the disc valve.'},
+ {n:7,name:'Disc valve',note:'Slotted ring that turns with the shaft, timing oil to the geroler.'},
+ {n:8,name:'Valve plate',note:'Stationary plate with a passage to each geroler chamber.'},
+ {n:9,name:'Drive link',note:'Splined at both ends; connects the orbiting star to the shaft.'},
+ {n:10,name:'Geroler star',note:'6-lobe inner rotor with an internal spline.'},
+ {n:11,name:'Geroler ring',note:'Outer stator with 7 roller pockets.'},
+ {n:12,name:'Rollers (×7)',note:'Sit in the ring pockets; the star rolls on them.'},
+ {n:13,name:'End cap',note:'Closes the back of the geroler; carries the ID label.'},
+ {n:14,name:'Bolts (×7)',note:'Clamp the whole stack to the housing.'}
+];
+const $=id=>document.getElementById(id);
+$('parts').innerHTML=PARTS.map((p,i)=>`<li><button data-i="${i}" aria-pressed="false"><i>${p.n}</i><b>${p.name}</b><small>${p.note}</small></button></li>`).join('');
+
+if(!window.THREE){$('load').textContent='The 3D viewer could not load. The 2D diagram below still works.';}
+else{
+const stage=$('stage'),T=THREE;
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=T.sRGBEncoding;
+stage.prepend(renderer.domElement);$('load').remove();
+const scene=new T.Scene();
+const camera=new T.PerspectiveCamera(28,1,1,6000);
+const controls=new T.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.autoRotateSpeed=1.2;
+scene.add(new T.HemisphereLight(0xffffff,0x3a4450,0.85));
+const d1=new T.DirectionalLight(0xffffff,0.9);d1.position.set(300,600,500);scene.add(d1);
+const d2=new T.DirectionalLight(0xdfe8ff,0.45);d2.position.set(-500,150,-400);scene.add(d2);
+
+const M={
+ steel:()=>new T.MeshStandardMaterial({color:0xc4cad1,metalness:.45,roughness:.38}),
+ bright:()=>new T.MeshStandardMaterial({color:0xe2e6ea,metalness:.5,roughness:.25}),
+ cast:()=>new T.MeshStandardMaterial({color:0x34383e,metalness:.2,roughness:.78}),
+ rubber:()=>new T.MeshStandardMaterial({color:0x4a2f24,metalness:0,roughness:.9}),
+ hole:()=>new T.MeshStandardMaterial({color:0x08090a,roughness:1})
+};
+const edgeMat=new T.LineBasicMaterial({color:0x0d0f11,transparent:true,opacity:.35});
+// shape (u,v) lies in the YZ plane: world y=v, z=-u; extrusion runs along X
+function extX(shape,depth,seg){const g=new T.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:seg||48});g.translate(0,0,-depth/2);g.rotateY(Math.PI/2);return g}
+function cylX(r,len,seg){const g=new T.CylinderGeometry(r,r,len,seg||48);g.rotateZ(Math.PI/2);return g}
+function circ(r,u=0,v=0,n=64){const p=new T.Path();for(let k=0;k<=n;k++){const t=2*Math.PI*k/n;k?p.lineTo(u+r*Math.cos(t),v+r*Math.sin(t)):p.moveTo(u+r,v)}return p}
+function polyShape(pts){const s=new T.Shape();pts.forEach(([x,y],k)=>k?s.lineTo(x,y):s.moveTo(x,y));return s}
+function polyPath(pts){const s=new T.Path();pts.forEach(([x,y],k)=>k?s.lineTo(x,y):s.moveTo(x,y));return s}
+function ringShape(ro,ri){const s=new T.Shape();s.absarc(0,0,ro,0,Math.PI*2,false);s.holes.push(circ(ri));return s}
+const POCK=j=>2*Math.PI*j/7-Math.PI/2, BOLT=j=>2*Math.PI*(j+.5)/7-Math.PI/2;
+
+const groups=[];
+function part(i,x0,dx,anchor){const g=new T.Group();g.userData={i,x0,dx,anchor:new T.Vector3(...anchor),mats:[]};g.position.x=x0;scene.add(g);groups[i]=g;return g}
+function add(g,geo,mat,pos){const m=new T.Mesh(geo,mat);if(pos)m.position.set(...pos);m.userData.g=g;g.add(m);g.userData.mats.push(mat);
+  const e=new T.LineSegments(new T.EdgesGeometry(geo,28),edgeMat);m.add(e);return m}
+
+// 1 shaft
+{const g=part(0,-78,-260,[-50,13,0]);add(g,cylX(13,186),M.bright());
+ for(let k=0;k<14;k++){const t=2*Math.PI*k/14,b=new T.BoxGeometry(48,2.6,2.6);const m=add(g,b,M.bright(),[-68,13.4*Math.cos(t),13.4*Math.sin(t)]);m.rotation.x=t}
+ const c=new T.CylinderGeometry(10,13,6,48);c.rotateZ(Math.PI/2);add(g,c,M.bright(),[-96,0,0])}
+// 2 seal
+{const g=part(1,-62,-150,[0,-20,0]);const t=new T.TorusGeometry(17,3.2,16,64);t.rotateY(Math.PI/2);add(g,t,M.rubber())}
+// 3 bearings
+{const g=part(2,-40,-120,[0,24,0]);add(g,extX(ringShape(24,14),10),M.steel());add(g,extX(ringShape(24,14),10),M.steel(),[44,0,0])}
+// 4 housing
+{const g=part(3,-12,0,[10,-48,0]);add(g,cylX(50,66),M.cast());add(g,cylX(30,14),M.cast(),[-40,0,0]);
+ const s=new T.Shape();const a=60,r=16;s.moveTo(-a+r,-a);s.lineTo(a-r,-a);s.quadraticCurveTo(a,-a,a,-a+r);s.lineTo(a,a-r);s.quadraticCurveTo(a,a,a-r,a);s.lineTo(-a+r,a);s.quadraticCurveTo(-a,a,-a,a-r);s.lineTo(-a,-a+r);s.quadraticCurveTo(-a,-a,-a+r,-a);
+ [[-44,-44],[44,-44],[44,44],[-44,44]].forEach(([u,v])=>s.holes.push(circ(6.5,u,v,32)));s.holes.push(circ(22));
+ add(g,extX(s,12),M.cast(),[-27,0,0])}
+// 5 ports (on a boss that is part of the housing, separate group so it can be highlighted)
+{const g=part(4,-12,0,[0,62,0]);add(g,new T.BoxGeometry(56,22,74),M.cast(),[4,51,0]);
+ [-18,18].forEach(z=>{const h=new T.CylinderGeometry(7.5,7.5,1,40);add(g,h,M.hole(),[4,62.2,z]);const rg=new T.TorusGeometry(9,1.4,10,40);rg.rotateX(Math.PI/2);add(g,rg,M.steel(),[4,62.4,z])})}
+// 6 balance ring
+{const g=part(5,10,60,[0,-34,0]);add(g,extX(ringShape(34,22),4),M.bright())}
+// 7 disc valve
+{const g=part(6,16,103,[0,40,0]);const pts=[];for(let k=0;k<720;k++){const t=2*Math.PI*k/720,sg=(t/(2*Math.PI/12))%1;const r=(sg>.35&&sg<.65)?32:40;pts.push([r*Math.cos(t),r*Math.sin(t)])}
+ const s=polyShape(pts);s.holes.push(circ(18));add(g,extX(s,10,8),M.steel())}
+// 8 valve plate
+{const g=part(7,27,149,[0,-50,0]);const s=new T.Shape();s.absarc(0,0,50,0,Math.PI*2,false);s.holes.push(circ(14));
+ for(let j=0;j<7;j++){const t=POCK(j);s.holes.push(circ(4.6,33*Math.cos(t),33*Math.sin(t),28));const t2=t+Math.PI/7,sl=[];
+  for(let k=0;k<=12;k++){const u=t2-.13+.26*k/12;sl.push([36.5*Math.cos(u),36.5*Math.sin(u)])}for(let k=0;k<=12;k++){const u=t2+.13-.26*k/12;sl.push([29.5*Math.cos(u),29.5*Math.sin(u)])}s.holes.push(polyPath(sl))}
+ add(g,extX(s,12),M.steel())}
+// 9 drive link
+{const g=part(8,13,235,[0,11,0]);add(g,cylX(7,62),M.steel());
+ [-36,36].forEach(x=>{add(g,cylX(10,14),M.steel(),[x,0,0]);for(let k=0;k<12;k++){const t=2*Math.PI*k/12;const b=new T.BoxGeometry(14,2.4,2.4);const m=add(g,b,M.steel(),[x,10.6*Math.cos(t),10.6*Math.sin(t)]);m.rotation.x=t}})}
+// 10 star
+{const g=part(9,46,258,[0,30,0]);const pts=[];for(let k=0;k<360;k++){const t=2*Math.PI*k/360,r=28.6+4.4*Math.cos(6*(t+Math.PI/2));pts.push([r*Math.cos(t),-3+r*Math.sin(t)])}
+ const s=polyShape(pts);const sp=[];for(let k=0;k<120;k++){const t=2*Math.PI*k/120,r=10.5+(((k/5|0)%2)?0:1.3);sp.push([r*Math.cos(t),-3+r*Math.sin(t)])}s.holes.push(polyPath(sp));add(g,extX(s,26,6),M.steel())}
+// 11 ring
+{const g=part(10,46,332,[0,-38,-38]);const s=new T.Shape();s.absarc(0,0,52,0,Math.PI*2,false);const inn=[];const Rc=40,rr=7;
+ for(let k=0;k<720;k++){const t=2*Math.PI*k/720;let r=Rc-1;for(let j=0;j<7;j++){const d=((t-POCK(j)+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;if(Math.abs(Math.sin(d))*Rc<rr&&Math.cos(d)>0)r=Math.max(r,Rc*Math.cos(d)+Math.sqrt(rr*rr-(Rc*Math.sin(d))**2))}inn.push([r*Math.cos(t),r*Math.sin(t)])}
+ s.holes.push(polyPath(inn));for(let j=0;j<7;j++)s.holes.push(circ(3.4,45*Math.cos(BOLT(j)),45*Math.sin(BOLT(j)),24));add(g,extX(s,26,64),M.cast())}
+// 12 rollers
+{const g=part(11,46,332,[0,-7,0]);g.userData.pop=24;for(let j=0;j<7;j++){const t=POCK(j),u=40*Math.cos(t),v=40*Math.sin(t);const m=add(g,cylX(7,26,32),M.bright(),[0,v,-u]);m.userData.dir=[v/40,-u/40];if(j===0)g.userData.anchorObj=m}}
+// 13 end cap
+{const g=part(12,66,413,[0,-52,0]);const s=new T.Shape();s.absarc(0,0,52,0,Math.PI*2,false);for(let j=0;j<7;j++)s.holes.push(circ(3.4,45*Math.cos(BOLT(j)),45*Math.sin(BOLT(j)),24));add(g,extX(s,14),M.cast());
+ const cv=document.createElement('canvas');cv.width=cv.height=512;const c=cv.getContext('2d');c.fillStyle='#efe6cf';c.fillRect(0,0,512,512);c.fillStyle='#1b1f23';c.textAlign='center';c.font='600 62px IBM Plex Sans, sans-serif';c.fillText('Hydro-Gear',256,200);c.font='600 50px IBM Plex Sans, sans-serif';c.fillText('HGM-18E-8802',256,290);c.font='36px IBM Plex Sans, sans-serif';c.fillText('11018802',256,350);
+ for(let k=0;k<3;k++){for(let x=120;x<392;x+=6+(x*7%5)){c.fillRect(x,380+k*0,3,40)}}
+ const lg=new T.CircleGeometry(27,64);lg.rotateY(Math.PI/2);const lm=new T.MeshStandardMaterial({map:new T.CanvasTexture(cv),roughness:.8});lm.map.encoding=T.sRGBEncoding;const l=new T.Mesh(lg,lm);l.position.x=7.2;l.userData.g=g;g.add(l)}
+// 14 bolts
+{const g=part(13,33,501,[0,47,0]);for(let j=0;j<7;j++){const t=BOLT(j),u=45*Math.cos(t),v=45*Math.sin(t);add(g,cylX(3.1,80,16),M.steel(),[0,v,-u]);add(g,cylX(6.5,6,6),M.cast(),[43,v,-u])}}
+
+// explode
+let ex=.85;
+function applyExplode(){for(const g of groups){const u=g.userData;g.position.x=u.x0+u.dx*ex;if(u.pop)g.children.forEach(m=>{if(m.userData.dir){const t=Math.max(0,(ex-.5)*2);m.position.y=(m.userData.base??=m.position.y)+m.userData.dir[0]*u.pop*t;m.position.z=(m.userData.bz??=m.position.z)+m.userData.dir[1]*u.pop*t}})}}
+const DIR=new T.Vector3(.36,.42,.83).normalize();
+function fit(){const lo=-78-(186/2)-260*ex,hi=80+501*ex+60,span=hi-lo,cx=(hi+lo)/2;const w=stage.clientWidth,h=stage.clientHeight,asp=w/h;
+ const vf=camera.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*asp);const dist=Math.max((span*.52)/Math.tan(hf/2),(140)/Math.tan(vf/2));
+ controls.target.set(cx,0,0);camera.position.copy(controls.target).addScaledVector(DIR,dist);camera.updateProjectionMatrix();controls.update()}
+function size(){const w=stage.clientWidth,h=stage.clientHeight;stage.classList.toggle('narrow',w<700);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+const ro=new ResizeObserver(()=>{size()});ro.observe(stage);size();applyExplode();fit();
+
+// selection
+let sel=-1;
+function select(i){sel=(sel===i)?-1:i;groups.forEach((g,k)=>g.userData.mats.forEach(m=>{m.emissive&&m.emissive.setHex(k===sel?0x7a0a18:0x000000)}));
+ document.querySelectorAll('#parts button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===sel)));
+ const p=PARTS[sel];$('info').innerHTML='';if(p){const b=document.createElement('b');b.textContent=p.n+'  '+p.name;$('info').append(b,document.createTextNode('  '+p.note))}}
+$('parts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.i)});
+const ray=new T.Raycaster(),pt=new T.Vector2();let down=null;
+renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const r=renderer.domElement.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pt,camera);
+ const hit=ray.intersectObjects(groups,true).find(h=>h.object.isMesh&&h.object.userData.g);if(hit)select(hit.object.userData.g.userData.i)});
+
+// labels
+const tagsEl=$('tags'),lead=$('lead');
+tagsEl.innerHTML=PARTS.map(p=>`<div class="tag"><i>${p.n}</i><span>${p.name}</span></div>`).join('');
+const tags=[...tagsEl.children];let showLabels=true;const v3=new T.Vector3();
+function placeLabels(){const w=stage.clientWidth,h=stage.clientHeight,on=showLabels&&ex>.35;let svg='';
+ const items=groups.map((g,i)=>{const o=g.userData.anchorObj||g;v3.copy(g.userData.anchor);o.localToWorld(v3);v3.project(camera);const x=(v3.x+1)/2*w,y=(1-v3.y)/2*h,z=v3.z;v3.set(0,0,0);g.localToWorld(v3);v3.project(camera);return{i,x,y,z,top:y<(1-v3.y)/2*h,w:tags[i].offsetWidth}}).sort((a,b)=>a.x-b.x);
+ const sp=w<700?40:48,lanes=[[44,-1e9],[44+sp,-1e9],[44+2*sp,-1e9],[h-60,-1e9],[h-60-sp,-1e9],[h-60-2*sp,-1e9]];
+ items.forEach(it=>{const top=it.top,base=top?0:3;let L=-1;for(let k=0;k<3;k++)if(lanes[base+k][1]<it.x-it.w/2-8){L=base+k;break}
+  if(L<0){L=base;for(let k=1;k<3;k++)if(lanes[base+k][1]<lanes[L][1])L=base+k}
+  let x=Math.max(it.x-it.w/2,lanes[L][1]+8);x=Math.min(Math.max(x,8),w-it.w-8);lanes[L][1]=x+it.w;const y=lanes[L][0];
+  const t=tags[it.i];t.style.transform=`translate(${x}px,${y-14}px)`;t.style.opacity=on&&it.z<1?1:0;
+  if(on&&it.z<1){const lx=Math.min(Math.max(it.x,x+14),x+it.w-4),ly=top?y+14:y-14;svg+=`<path d="M${lx.toFixed(1)} ${ly} L${it.x.toFixed(1)} ${it.y.toFixed(1)}" stroke="var(--accent)" stroke-width="1.4" fill="none"/><circle cx="${it.x.toFixed(1)}" cy="${it.y.toFixed(1)}" r="3" fill="var(--accent)"/>`}});
+ lead.innerHTML=svg}
+
+// controls
+const slider=$('explode');slider.addEventListener('input',()=>{ex=slider.value/100;applyExplode()});
+let anim=null;$('play').addEventListener('click',()=>{anim={t0:performance.now()};ex=0;applyExplode();fit()});
+function tb(id,fn){const b=$(id);b.addEventListener('click',()=>{const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(v));fn(v)})}
+tb('labels',v=>{showLabels=v});tb('names',v=>stage.classList.toggle('nonames',!v));tb('spin',v=>{controls.autoRotate=v});
+$('reset').addEventListener('click',fit);
+document.querySelectorAll('[data-bg]').forEach(b=>b.addEventListener('click',()=>{stage.classList.remove('on-white','on-black','on-green');if(b.dataset.bg)stage.classList.add(b.dataset.bg);document.querySelectorAll('[data-bg]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}));
+function setClean(v){document.body.classList.toggle('clean',v);requestAnimationFrame(()=>{size();fit()})}
+$('clean').addEventListener('click',()=>setClean(true));$('exitClean').addEventListener('click',()=>setClean(false));
+addEventListener('keydown',e=>{if(e.key==='Escape')setClean(false)});
+
+function loop(now){requestAnimationFrame(loop);
+ if(anim){const t=Math.min(1,(now-anim.t0-400)/3200);if(t>=0){ex=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;slider.value=Math.round(ex*100);applyExplode();
+  const lo=-78-93-230*ex,hi=94+450*ex+60;controls.target.x+=((hi+lo)/2-controls.target.x)*.08}if(t>=1)anim=null}
+ controls.update();renderer.render(scene,camera);placeLabels()}
+requestAnimationFrame(loop);
+window.__fit=fit;window.__setEx=v=>{ex=v;slider.value=v*100;applyExplode();fit()};
+}
+}
+</script>
+</body>
+</html>
