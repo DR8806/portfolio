@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Fluid-Mechanical Dissection — Davis Rattanavijai</title>
-  <meta name="description" content="In this project, my team is taking apart a power takeoff mechanism." />
+  <meta name="description" content="For MAE 3230, my team took apart a Hydro-Gear HGM-18E hydraulic wheel motor and explained how it works using fluid mechanics." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
@@ -63,6 +63,14 @@ body:not(.clean) .hgm .exitclean{display:none}
 .hgm .sheet svg{display:block;width:100%;min-width:720px;height:auto}
 .hgm .note{color:var(--muted);font-size:14px;max-width:70ch;margin:14px 0 0}
 </style>
+<style>
+.dissection-videos{display:grid;gap:32px;margin-bottom:clamp(40px,6vh,64px)}
+.dissection-videos .doc-embed iframe{height:auto;aspect-ratio:16/9}
+.dissection-text{max-width:820px;margin-bottom:clamp(40px,6vh,64px)}
+.dissection-text h2{margin:0 0 16px;font-weight:400;font-size:clamp(28px,3.2vw,40px);line-height:1.15}
+.dissection-text h2:not(:first-child){margin-top:clamp(32px,5vh,48px)}
+.dissection-text p{margin:0 0 16px;font-size:19px;line-height:1.55}
+</style>
 </head>
 <body>
   <!-- EDIT: site notice banner; delete this div to remove it -->
@@ -103,12 +111,38 @@ body:not(.clean) .hgm .exitclean{display:none}
         <div class="crumbs mono"><a href="../index.html#classwork">Index</a><span class="sep">/</span><span>Classwork</span><span class="sep">/</span><span>MAE 3230</span></div>
         <h1 class="display p-title">Fluid-Mechanical Dissection</h1>
         <!-- EDIT: description -->
-        <p class="p-desc">In this project, my team is taking apart a power takeoff mechanism.</p>
+        <p class="p-desc">For MAE 3230, my team took apart a Hydro-Gear HGM-18E hydraulic wheel motor and made two videos: one showing the teardown, and one explaining how the motor works using fluid mechanics.</p>
+        <dl class="p-facts">
+          <div><dt class="mono">Course</dt><dd>MAE 3230, Fall 2026</dd></div>
+          <div><dt class="mono">Device</dt><dd>Hydro-Gear HGM-18E low-speed, high-torque wheel motor</dd></div>
+          <div><dt class="mono">Team</dt><dd>Davis Rattanavijai, Aryaman Roongta, James Kurtis, James King, Gavin Sneyd</dd></div>
+        </dl>
       </div>
     </section>
 
     <section class="p-content">
       <div class="wrap">
+        <div class="dissection-text">
+          <h2>What We Did</h2>
+          <p>We took apart a Hydro-Gear HGM-18E, a hydraulic motor that turns pressurized oil into slow, high-torque rotation of a wheel shaft. Our first video documents the teardown and names each part. Our second video explains how the motor works. Inside it, a geroler (a six-lobe star gear rolling inside a ring of seven rollers) forms sealed chambers that grow and shrink as the star turns. A disc valve that turns with the shaft sends high-pressure oil into the growing chambers and lets low-pressure oil out of the shrinking ones, and that pressure difference turns the shaft.</p>
+          <p>We modeled the oil as incompressible, so conservation of mass, written with the Reynolds transport theorem, becomes conservation of volume. With no flow through the chamber walls, the flow rate into the motor sets how fast the shaft turns, and the pressure difference across it sets the torque, with input power equal to output power if there are no losses. We estimated the Reynolds number in the distributor plate ports at about 1,560, which is laminar. We also compared the motor to a hydraulic jack and to a turbine to show why a positive-displacement design suits low speed and high torque.</p>
+          <h2>Who Did What</h2>
+          <p>I worked with Aryaman Roongta, James Kurtis, James King and Gavin Sneyd. I did the final stage of the teardown, removing the shaft key and the shaft housing assembly. I identified the motor from its serial number and used the manufacturer&rsquo;s data sheet for its specifications. For the dissection video, I made the slide on the governing equations and analysis. I also edited and put together both videos. Aryaman did much of the fluid analysis. James Kurtis, James King and Gavin Sneyd did most of the teardown and filming together, and a good share of the analysis.</p>
+        </div>
+        <div class="dissection-videos">
+          <div>
+            <div class="doc-embed">
+              <div class="doc-head mono"><span>Teardown video</span><a href="https://www.youtube.com/watch?v=GVAuy1HmCbM" target="_blank" rel="noopener">YouTube &#8599;</a></div>
+              <iframe src="https://www.youtube-nocookie.com/embed/GVAuy1HmCbM" title="Hydro-Gear HGM-18E Hydraulic Wheel Motor: Teardown (MAE 3230)" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div>
+            <div class="doc-embed">
+              <div class="doc-head mono"><span>Fluid-mechanical dissection video</span><a href="https://youtu.be/uuKpMeGAiOo" target="_blank" rel="noopener">YouTube &#8599;</a></div>
+              <iframe src="https://www.youtube-nocookie.com/embed/uuKpMeGAiOo" title="Hydro-Gear HGM-18E Hydraulic Wheel Motor: Fluid-Mechanical Dissection (MAE 3230)" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+          </div>
+        </div>
         <div class="hgm">
 <header class="band head" id="hdr">
   <div>
